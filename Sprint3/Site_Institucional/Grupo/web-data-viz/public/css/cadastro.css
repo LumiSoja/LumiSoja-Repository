@@ -1,5 +1,5 @@
 /* Completa o cadastro original: formulário à esquerda e chamada à direita. */
-.pagina-cadastro { background: url('../img/lumiSoja-loginBg.png') center / cover no-repeat; }
+.pagina-cadastro { background: url('../assets/img/lumiSoja-loginBg.png') center / cover no-repeat; }
 .titulo-cadastro { margin: 0 0 10px; color: white; font-size: 50px; line-height: 1.15; }
 .contato {
     display: flex;

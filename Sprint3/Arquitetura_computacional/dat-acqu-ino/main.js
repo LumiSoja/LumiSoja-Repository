@@ -19,9 +19,9 @@ const serial = async (
     // conexão com o banco de dados MySQL
     let poolBancoDados = mysql.createPool(
         {
-            host: 'localhost',
-            user: 'user_insert',
-            password: 'Sptech@2026',
+            host: '10.18.33.10',
+            user: 'sptech',
+            password: 'urubu100',
             database: 'LumiSoja',
             port: 3307
         }
