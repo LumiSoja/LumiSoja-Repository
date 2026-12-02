@@ -1,136 +1,279 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <title>Home — LumiSoja</title>
     <link rel="stylesheet" href="css/home.css">
     <link rel="stylesheet" href="css/comum.css">
-    
+
     <script src="js/layout.js" defer></script>
+    <script src="js/chamados.js" defer></script>
 </head>
+
 <body>
     <header class="cabecalho" id="cabecalho"></header>
-    <main class="conteudo-pagina" id="inicio">    <!-- Início -->
-    <div class="banner">
-        <div class="containerBanner">
-            <p>
-                <span class="corBranca"><b>Luz certa,</b></span>
-                <span class="corAmarela"><b>colheita</b><br></span>
-                <span class="corBranca"><b>excepcional.</b></span>
-            </p>
+    <main class="conteudo-pagina" id="inicio">
+        <div class="banner">
+            <div class="containerBanner">
+                <p>
+                    <span class="corBranca"><b>Luz certa,</b></span>
+                    <span class="corAmarela"><b>colheita</b><br></span>
+                    <span class="corBranca"><b>excepcional.</b></span>
+                </p>
 
-            <h5 class="descricaoBanner">
-                Monitoramento inteligente da luminosidade em plantações <br>de soja para maximizar.
-            </h5>
+                <h5 class="descricaoBanner">
+                    Monitoramento inteligente da luminosidade em plantações <br>de soja para maximizar.
+                </h5>
 
-            <button class="botaoEspecialista" onclick="location.href='#contato'">Falar com Especialista</button>
-        </div>
-    </div>
-
-    <!-- Indicadores -->
-    <div class="indicadores">
-        <div class="indicadorProducao">
-            <div class="containerIndicador">
-                <h2>42%</h2>
-                <p><span><br>da produção mundial de soja é brasileira</span></p>
+                <button class="botaoEspecialista" onclick="location.href='#contato'">Falar com Especialista</button>
             </div>
         </div>
 
-        <div class="indicadorPerda">
-            <div class="containerIndicador">
-                <h2>17% a 26%</h2>
-                <p><span><br>de perda estimada por deficiência luminosa</span></p>
-            </div>
-        </div>
-    </div>
-
-    <!-- Desafio e solução -->
-    <section class="secaoDesafio" id="sobre">
-        <div class="cabecalhoDesafio">
-            <span class="destaqueAmarelo">O DESAFIO —</span>
-            <h1 class="tituloVerde">A falta de luz pode reduzir o rendimento da safra</h1>
-        </div>
-
-        <div class="conteudoColunas">
-            <div class="colunaTexto">
-                <h3 class="subtituloVerde">A lavoura precisa de radiação solar<br>para se desenvolver.</h3>
-
-                <p>A soja é a principal commoditie agrícola do Brasil, responsável por mais de 42% da produção mundial. Ainda assim, um fator crítico permanece sistematicamente subestimado: a luminosidade.</p>
-
-                <p>A radiação fotossinteticamente ativa (PAR) é o motor invisível da produção vegetal. Distribuição irregular de luz entre as plantas — causada por adensamento excessivo, geometria de plantio inadequada ou sombreamento — resulta em perdas silenciosas de até 26% na produtividade por safra.</p>
-
-                <p>Hoje, a maior parte dos produtores toma decisões de manejo sem qualquer dado sobre como a luz está sendo captada pelas plantas. O LumiSoja muda essa realidade.</p>
-            </div>
-
-            <div class="colunaImagem">
-                <span class="destaqueAmarelo">NOSSA SOLUÇÃO —</span>
-                <h3 class="tituloBranco">Antecipar o problema antes<br>que ele vire perda.</h3>
-                <p class="textoBranco">O LumiSoja transforma o monitoramento da luminosidade em dados visuais para apoiar decisões.</p>
-            </div>
-        </div>
-
-        <div class="bannerInferior">
-            <h2 class="textoBanner">Gostaria de saber o quanto você esta <span class="destaqueAmarelo">perdendo</span> sem o nosso monitoramento e quanto poderia <span class="destaqueAmarelo">ganhar</span> com ele?</h2>
-            <button class="botaoSimulador" onclick="location.href='calculadora.html'">SIMULADOR</button>
-        </div>
-    </section>
-
-    <!-- Tecnologias -->
-    <section class="secaoTecnologias" id="tecnologia">
-        <div class="tituloTecnologias">
-            <h1>NOSSAS TECNOLOGIAS</h1>
-        </div>
-
-        <div class="caixasTecnologias">
-            <div class="caixaTecnologia">
-                <div class="iconeTecnologia">
-                    <img src="assets/img/logo1.png" alt="Ícone de monitoramento">
+        <div class="indicadores">
+            <div class="indicadorProducao">
+                <div class="containerIndicador">
+                    <h2>42%</h2>
+                    <p><span><br>da produção mundial de soja é brasileira</span></p>
                 </div>
-                <h2>Monitoramento</h2>
-                <span>Acompanhe os índices de luminosidade da sua lavoura em tempo real, garantindo precisão e respostas ágeis no controle do microclima.</span>
             </div>
 
-            <div class="caixaTecnologia">
-                <div class="iconeTecnologia">
-                    <img src="assets/img/logo2.png" alt="Ícone de gráficos">
+            <div class="indicadorPerda">
+                <div class="containerIndicador">
+                    <h2>17% a 26%</h2>
+                    <p><span><br>de perda estimada por deficiência luminosa</span></p>
                 </div>
-                <h2>Gráficos</h2>
-                <span>Identifique padrões históricos e tendências com facilidade, transformando dados brutos de incidência solar em inteligência acionável para o seu manejo.</span>
-            </div>
-
-            <div class="caixaTecnologia">
-                <div class="iconeTecnologia">
-                    <img src="assets/img/logo3.png" alt="Ícone de relatórios">
-                </div>
-                <h2>Relatórios</h2>
-                <span>Receba diagnósticos consolidados que embasam o seu planejamento estratégico, otimizando o uso de recursos e maximizando o potencial produtivo da safra.</span>
             </div>
         </div>
-    </section>
 
-    
-    <section class="contato-home" id="contato">
-        <div class="conteudoContato">
+        <section class="secaoDesafio" id="sobre">
+            <div class="cabecalhoDesafio">
+                <span class="destaqueAmarelo">O DESAFIO —</span>
+                <h1 class="tituloVerde">A falta de luz pode reduzir o rendimento da safra</h1>
+            </div>
 
-            <span class="subtituloContato">FALE COM A NOSSA EQUIPE</span>
-            <h2>Converse com a <span>LumiSoja</span></h2>
-            
-            <p>
-                Quer levar nossa solução para sua empresa?
-                Entre em contato e descubra como podemos
-                ajudar sua lavoura a produzir mais.
-            </p>
-            
-            <a href="mailto:contato@lumisoja.com.br" class="botaoContato">
-                Entrar em contato
-            </a>
-            <span class="emailContato">contato@lumisoja.com.br</span>
+            <div class="conteudoColunas">
+                <div class="colunaTexto">
+                    <h3 class="subtituloVerde">A lavoura precisa de radiação solar<br>para se desenvolver.</h3>
 
-        </div>
-    </section></main>
+                    <p>A soja é a principal commoditie agrícola do Brasil, responsável por mais de 42% da produção
+                        mundial. Ainda assim, um fator crítico permanece sistematicamente subestimado: a luminosidade.
+                    </p>
+
+                    <p>A radiação fotossinteticamente ativa (PAR) é o motor invisível da produção vegetal. Distribuição
+                        irregular de luz entre as plantas — causada por adensamento excessivo, geometria de plantio
+                        inadequada ou sombreamento — resulta em perdas silenciosas de até 26% na produtividade por
+                        safra.</p>
+
+                    <p>Hoje, a maior parte dos produtores toma decisões de manejo sem qualquer dado sobre como a luz
+                        está sendo captada pelas plantas. O LumiSoja muda essa realidade.</p>
+                </div>
+
+                <div class="colunaImagem">
+                    <span class="destaqueAmarelo">NOSSA SOLUÇÃO —</span>
+                    <h3 class="tituloBranco">Antecipar o problema antes<br>que ele vire perda.</h3>
+                    <p class="textoBranco">O LumiSoja transforma o monitoramento da luminosidade em dados visuais para
+                        apoiar decisões.</p>
+                </div>
+            </div>
+
+            <div class="bannerInferior">
+                <h2 class="textoBanner">Gostaria de saber o quanto você esta <span
+                        class="destaqueAmarelo">perdendo</span> sem o nosso monitoramento e quanto poderia <span
+                        class="destaqueAmarelo">ganhar</span> com ele?</h2>
+                <button class="botaoSimulador" onclick="location.href='calculadora.html'">SIMULADOR</button>
+            </div>
+        </section>
+
+        <section class="secaoTecnologias" id="tecnologia">
+            <div class="tituloTecnologias">
+                <h1>NOSSAS TECNOLOGIAS</h1>
+            </div>
+
+            <div class="caixasTecnologias">
+                <div class="caixaTecnologia">
+                    <div class="iconeTecnologia">
+                        <img src="assets/img/logo1.png" alt="Ícone de monitoramento">
+                    </div>
+                    <h2>Monitoramento</h2>
+                    <span>Acompanhe os índices de luminosidade da sua lavoura em tempo real, garantindo precisão e
+                        respostas ágeis no controle do microclima.</span>
+                </div>
+
+                <div class="caixaTecnologia">
+                    <div class="iconeTecnologia">
+                        <img src="assets/img/logo2.png" alt="Ícone de gráficos">
+                    </div>
+                    <h2>Gráficos</h2>
+                    <span>Identifique padrões históricos e tendências com facilidade, transformando dados brutos de
+                        incidência solar em inteligência acionável para o seu manejo.</span>
+                </div>
+
+                <div class="caixaTecnologia">
+                    <div class="iconeTecnologia">
+                        <img src="assets/img/logo3.png" alt="Ícone de relatórios">
+                    </div>
+                    <h2>Relatórios</h2>
+                    <span>Receba diagnósticos consolidados que embasam o seu planejamento estratégico, otimizando o uso
+                        de recursos e maximizando o potencial produtivo da safra.</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="contato-home" id="contato">
+            <div class="conteudoContato">
+                <span class="subtituloContato">FALE COM A NOSSA EQUIPE</span>
+                <h2>Converse com a <span>LumiSoja</span></h2>
+
+                <p>
+                    Quer levar nossa solução para sua empresa?
+                    Entre em contato e descubra como podemos
+                    ajudar sua lavoura a produzir mais.
+                </p>
+
+                <a href="mailto:contato@lumisoja.com.br" class="botaoContato">
+                    Entrar em contato
+                </a>
+                <span class="emailContato">contato@lumisoja.com.br</span>
+            </div>
+        </section>
+
+        <section class="secaoChamados" id="chamados">
+            <div class="cabecalhoChamados">
+                <span class="destaqueAmarelo">SUPORTE TÉCNICO —</span>
+                <h1 class="tituloChamados">Abrir Chamado na Central de Serviços</h1>
+                <p class="descricaoChamados">Relate seu problema com detalhes para que nossa equipe possa atendê-lo com
+                    agilidade. Quanto mais informações, mais rápida a resolução.</p>
+                <button type="button" class="botaoToggleChamado" id="btn_toggle_chamado" onclick="alternarFormulario()">
+                    Abrir Formulário de Chamado
+                </button>
+            </div>
+
+            <form class="formularioChamado" id="form_chamado" style="display: none;" onsubmit="return false">
+
+                <fieldset class="grupoChamado">
+                    <legend class="legendaChamado">
+                        <span class="numeroPasso">1</span>
+                        Identificação e Contato
+                    </legend>
+
+                    <div class="gradeFormulario">
+                        <div class="campoChamado campoChamado--largo">
+                            <label for="ch_nome">Nome completo <span class="obrigatorio">*</span></label>
+                            <input type="text" id="ch_nome" maxlength="100" placeholder="Seu nome completo">
+                        </div>
+
+                        <div class="campoChamado">
+                            <label for="ch_email">E-mail para retorno <span class="obrigatorio">*</span></label>
+                            <input type="email" id="ch_email" maxlength="65" placeholder="voce@empresa.com">
+                        </div>
+
+                        <div class="campoChamado">
+                            <label for="ch_telefone">Telefone / WhatsApp com DDD</label>
+                            <input type="tel" id="ch_telefone" maxlength="16" placeholder="(11) 99999-9999">
+                        </div>
+
+                        <div class="campoChamado">
+                            <label for="ch_canal">Canal de retorno preferido <span class="obrigatorio">*</span></label>
+                            <select id="ch_canal">
+                                <option value="">Selecione...</option>
+                                <option value="E-mail">E-mail</option>
+                                <option value="Telefone">Telefone</option>
+                                <option value="WhatsApp">WhatsApp</option>
+                                <option value="Microsoft Teams">Microsoft Teams</option>
+                            </select>
+                        </div>
+
+                        <div class="campoChamado">
+                            <label for="ch_empresa">Empresa <span class="obrigatorio">*</span></label>
+                            <input type="text" id="ch_empresa" maxlength="80" placeholder="Nome da sua empresa">
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="grupoChamado">
+                    <legend class="legendaChamado">
+                        <span class="numeroPasso">2</span>
+                        O Problema em Si
+                    </legend>
+
+                    <div class="gradeFormulario">
+                        <div class="campoChamado campoChamado--total">
+                            <label for="ch_titulo">Resumo do problema (título) <span
+                                    class="obrigatorio">*</span></label>
+                            <input type="text" id="ch_titulo" maxlength="120"
+                                placeholder="Ex.: Não consigo acessar o dashboard após a atualização">
+                        </div>
+
+                        <div class="campoChamado campoChamado--total">
+                            <label for="ch_descricao">O que aconteceu? <span class="obrigatorio">*</span></label>
+                            <textarea id="ch_descricao" maxlength="2000" rows="4"
+                                placeholder="Descreva o que você estava tentando fazer e o que deu errado..."></textarea>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="grupoChamado">
+                    <legend class="legendaChamado">
+                        <span class="numeroPasso">3</span>
+                        Histórico e Frequência
+                    </legend>
+
+                    <div class="gradeFormulario">
+                        <div class="campoChamado">
+                            <label for="ch_data_inicio">Quando o erro apareceu pela primeira vez? <span
+                                    class="obrigatorio">*</span></label>
+                            <input type="datetime-local" id="ch_data_inicio">
+                        </div>
+
+                        <div class="campoChamado">
+                            <label for="ch_frequencia">Com que frequência ocorre? <span
+                                    class="obrigatorio">*</span></label>
+                            <select id="ch_frequencia">
+                                <option value="">Selecione...</option>
+                                <option value="Sempre que tento">Sempre que tento</option>
+                                <option value="Com frequência">Com frequência (várias vezes ao dia)</option>
+                                <option value="Às vezes">Às vezes (de vez em quando)</option>
+                                <option value="Apenas uma vez">Aconteceu apenas uma vez</option>
+                            </select>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="grupoChamado">
+                    <legend class="legendaChamado">
+                        <span class="numeroPasso">4</span>
+                        Urgência e Impacto
+                    </legend>
+
+                    <div class="gradeFormulario">
+                        <div class="campoChamado">
+                            <label for="ch_prioridade">Prioridade do chamado <span class="obrigatorio">*</span></label>
+                            <select id="ch_prioridade">
+                                <option value="">Selecione...</option>
+                                <option value="Baixa">Baixa — Não impacta entregas imediatas</option>
+                                <option value="Média">Média — Impacta, mas há alternativa</option>
+                                <option value="Alta">Alta — Impede trabalho do setor</option>
+                                <option value="Crítica">Crítica — Sistema fora (impacto total)</option>
+                            </select>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <div class="rodapeFormulario">
+                    <p class="notaChamado"><span class="obrigatorio">*</span> Campos obrigatórios</p>
+                    <button type="button" class="botaoChamado" onclick="cadastrarChamado()">Cadastrar Chamado</button>
+                    <p id="msg_chamado" class="mensagemChamado"></p>
+                </div>
+
+            </form>
+        </section>
+    </main>
 
     <footer class="rodape" id="rodape"></footer>
-    <noscript><p>Ative o JavaScript para usar o site.</p></noscript>
-
+    <noscript>
+        <p>Ative o JavaScript para usar o site.</p>
+    </noscript>
 </body>
+
 </html>

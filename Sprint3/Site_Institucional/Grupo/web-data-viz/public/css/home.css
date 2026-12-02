@@ -1,4 +1,3 @@
-/* Cores padronizadas */
 :root {
     --verdePrincipal: #1b4d24;
     --verdeSecundario: #4f8742;
@@ -22,7 +21,6 @@ body {
     flex-direction: column;
 }
 
-/* Início */
 .banner {
     flex: 1;
     background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url("../assets/img/bg-Soy-background_img.png");
@@ -72,7 +70,6 @@ body {
     border-color: var(--corBranca);
 }
 
-/* Indicadores */
 .indicadores {
     display: flex;
     width: 100%;
@@ -114,7 +111,6 @@ body {
     font-weight: bold;
 }
 
-/* Desafio e solução */
 .secaoDesafio {
     font-family: Arial, Helvetica, sans-serif;
     width: 100%;
@@ -232,7 +228,6 @@ body {
     background-color: var(--verdeHover);
 }
 
-/* Tecnologias */
 .secaoTecnologias {
     background-image: url("../assets/img/fundo.svg");
     background-size: cover;
@@ -356,4 +351,215 @@ body {
     font-size: 14px;
 }
 
+.secaoChamados {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f4f7f0;
+    padding: 60px 6%;
+}
 
+.cabecalhoChamados {
+    margin-bottom: 24px;
+    text-align: center;
+}
+
+.tituloChamados {
+    color: var(--verdePrincipal);
+    font-size: 30px;
+    margin: 10px 0 14px;
+}
+
+.descricaoChamados {
+    color: #555;
+    font-size: 16px;
+    line-height: 1.6;
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.botaoToggleChamado {
+    background-color: var(--verdePrincipal);
+    color: var(--corBranca);
+    border: none;
+    padding: 14px 36px;
+    border-radius: 30px;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+    margin-top: 24px;
+    transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+.botaoToggleChamado:hover {
+    background-color: var(--verdeHover);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.formularioChamado {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    max-width: 1000px;
+    margin: 24px auto 0;
+}
+
+.grupoChamado {
+    border: 1.5px solid #c8d9c2;
+    border-radius: 12px;
+    padding: 28px 32px 24px;
+    background-color: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    margin: 0;
+}
+
+.legendaChamado {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 6px;
+    color: var(--verdePrincipal);
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.numeroPasso {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: var(--verdePrincipal);
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.gradeFormulario {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 20px;
+}
+
+.campoChamado {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    flex: 1 1 220px;
+    min-width: 0;
+}
+
+.campoChamado--largo {
+    flex: 1 1 420px;
+}
+
+.campoChamado--total {
+    flex: 1 1 100%;
+}
+
+.campoChamado label {
+    font-size: 14px;
+    font-weight: bold;
+    color: #2a2a2a;
+    line-height: 1.4;
+}
+
+.campoChamado input[type="text"],
+.campoChamado input[type="email"],
+.campoChamado input[type="tel"],
+.campoChamado input[type="datetime-local"],
+.campoChamado select,
+.campoChamado textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #bbc8b6;
+    border-radius: 8px;
+    background-color: #fafafa;
+    color: #1a1a1a;
+    font-size: 14px;
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.4;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.campoChamado input:focus,
+.campoChamado select:focus,
+.campoChamado textarea:focus {
+    border-color: var(--verdePrincipal);
+    outline: 2px solid var(--verdePrincipal);
+    outline-offset: 2px;
+    background-color: #fff;
+}
+
+.campoChamado textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.campoChamado input::placeholder,
+.campoChamado textarea::placeholder {
+    color: #999;
+}
+
+.obrigatorio {
+    color: #b00020;
+    margin-left: 2px;
+}
+
+.notaChamado {
+    font-size: 12px;
+    color: #666;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.rodapeFormulario {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+}
+
+.botaoChamado {
+    background-color: var(--verdePrincipal);
+    color: white;
+    border: none;
+    padding: 14px 48px;
+    border-radius: 30px;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.2s, box-shadow 0.2s;
+    min-width: 220px;
+}
+
+.botaoChamado:hover {
+    background-color: var(--verdeHover);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+}
+
+.mensagemChamado {
+    min-height: 24px;
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 1.5;
+    padding: 10px 16px;
+    border-radius: 8px;
+}
+
+.mensagemChamado:empty {
+    display: none;
+}
+
+.mensagemChamado.sucesso {
+    color: #1b5e20;
+    background-color: #e8f5e9;
+}
+
+.mensagemChamado.erro {
+    color: #b00020;
+    background-color: #fff1f3;
+}
