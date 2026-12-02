@@ -101,8 +101,7 @@ function atualizarDashboard() {
     titulo_selecao.innerHTML = nome;
     bolinha_selecao.style.backgroundColor = '#7b8581';
     sensores_contagem.innerHTML = '20' + ' setores monitorados';
-    sensores_desativados.innerHTML = quantidadeDesativados;
-    quantidadeDesativados == 0 ? abrir_sensores.style.backgroundColor = '#43964D' : abrir_sensores.style.backgroundColor = '#d32f2f';
+    pegarDados_sensoresInativos(escolhaFazenda)
     sem_leituras.hidden = ativos.length > 0;
 
     let mediaGeral = 0;
@@ -202,6 +201,34 @@ function atualizarDashboard() {
 function selecionarFazenda(id) {
     fazenda_select.value = id;
     atualizarDashboard();
+}
+
+function pegarDados_sensoresInativos(idFazenda) {
+    
+    fetch(`dashboard/sensoresInativos/${idFazenda}`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json"
+        }
+    })
+    .then(function (resposta) {
+        
+        if(resposta.ok) {
+
+            return resposta.json()
+        }
+    })
+    .then(function (dados){
+
+        let total_inativos = dados.setores_inativos
+        
+        total_inativos == 0 ? abrir_sensores.style.backgroundColor = '#43964D' : abrir_sensores.style.backgroundColor = '#d32f2f';
+        
+        sensores_desativados.innerHTML = total_inativos
+    })
+    .catch(function(erro) {
+        console.error(erro)
+    })
 }
 
 function abrirSensores() {
