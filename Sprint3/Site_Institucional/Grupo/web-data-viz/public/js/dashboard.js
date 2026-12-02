@@ -42,9 +42,9 @@ function situacaoLux(lux) {
 }
 
 function corSituacao(situacao) {
-    if (situacao == 'Perigo') return '#d32f2f';
-    if (situacao == 'Atenção') return '#F39C12';
-    if (situacao == 'Ideal') return '#43964D';
+    if (situacao == 'Perigo') return '#E52427';
+    if (situacao == 'Atenção') return '#FF9F0A';
+    if (situacao == 'Ideal') return '#16A34A';
     return '#7b8581';
 }
 
@@ -102,6 +102,7 @@ function atualizarDashboard() {
     bolinha_selecao.style.backgroundColor = '#7b8581';
     sensores_contagem.innerHTML = '20' + ' setores monitorados';
     pegarDados_sensoresInativos(escolhaFazenda)
+    pegarDados_piorLeitura(escolhaFazenda)
     sem_leituras.hidden = ativos.length > 0;
 
     let mediaGeral = 0;
@@ -114,7 +115,7 @@ function atualizarDashboard() {
     }
 
     bolinha_selecao.style.backgroundColor = corSituacao(risco);
-    lux_descrepante.innerHTML = ativos.length > 0 ? mediaGeral + ' lux' : '—';
+    // lux_descrepante.innerHTML = ativos.length > 0 ? mediaGeral + ' lux' : '—';
     kpi_desc.style.backgroundColor = corSituacao(risco)
     // risco_atual.innerHTML = risco;
     // risco_atual.style.color = corSituacao(risco);
@@ -186,7 +187,7 @@ function atualizarDashboard() {
     });
     graficoSituacoes = new Chart(myChart3, {
         type: 'doughnut',
-        data: { labels: ['Ideal', 'Atenção', 'Perigo'], datasets: [{ data: [ideal, atencao, perigo], backgroundColor: ['#43964D', '#F39C12', '#d32f2f'] }] },
+        data: { labels: ['Ideal', 'Atenção', 'Perigo'], datasets: [{ data: [ideal, atencao, perigo], backgroundColor: ['#16A34A', '#FF9F0A', '#E52427'] }] },
         options: { responsive: true, maintainAspectRatio: false }
     });
     /*
@@ -222,9 +223,40 @@ function pegarDados_sensoresInativos(idFazenda) {
 
         let total_inativos = dados.setores_inativos
         
-        total_inativos == 0 ? abrir_sensores.style.backgroundColor = '#43964D' : abrir_sensores.style.backgroundColor = '#d32f2f';
+        total_inativos == 0 ? abrir_sensores.style.backgroundColor = '#16A34A' : abrir_sensores.style.backgroundColor = '#E52427';
         
         sensores_desativados.innerHTML = total_inativos
+    })
+    .catch(function(erro) {
+        console.error(erro)
+    })
+}
+
+function pegarDados_piorLeitura(idFazenda) {
+    
+    fetch(`dashboard/piorLeitura/${idFazenda}`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json"
+        }
+    })
+    .then(function (resposta) {
+        
+        if(resposta.ok) {
+
+            return resposta.json()
+        }
+    })
+    .then(function (dados){
+
+        let pior_leitura = dados.pior_leitura
+        let setor = dados.setor
+        let fazenda = dados.fazenda
+        let situacao = dados.sitacao
+
+        lux_descrepante.innerHTML = pior_leitura
+
+        idFazenda == 'todas' ? lux_descrepante2.innerHTML = `(${setor}) - (${fazenda})` : lux_descrepante2.innerHTML = ``
     })
     .catch(function(erro) {
         console.error(erro)
