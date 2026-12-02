@@ -49,6 +49,12 @@ function pegarDados_produtividadeSetor(idFazenda) {
     .then(function (dados){
 
         let valoresSetores = [0,0,0,0]
+        let coresProdutividade = [
+            corSituacao('Sem dados'),
+            corSituacao('Sem dados'),
+            corSituacao('Sem dados'),
+            corSituacao('Sem dados')
+        ]
 
         for(let i = 0; i < dados.length; i++) {
 
@@ -57,11 +63,14 @@ function pegarDados_produtividadeSetor(idFazenda) {
 
             if (posicao != -1) {
 
-                valoresSetores[posicao] = Number(dados[i].sacas)
+                let sacas = Number(dados[i].sacas)
+                valoresSetores[posicao] = sacas
+                coresProdutividade[posicao] = corProdutividade(sacas)
             }
         }
 
         graficoSetores.data.datasets[0].data = valoresSetores
+        graficoSetores.data.datasets[0].backgroundColor = coresProdutividade
         graficoSetores.update()
     })
     .catch(function(erro) {
@@ -74,6 +83,13 @@ function situacaoLux(lux) {
     if (lux <= 15000 || lux >= 80000) return 'Perigo';
     if (lux <= 21500 || lux >= 73500) return 'Atenção';
     return 'Ideal';
+}
+
+function corProdutividade(sacas) {
+    if (sacas == null) return '#7b8581'   
+    if (sacas < 40) return '#E52427'   
+    if (sacas <= 50) return '#FF9F0A'
+    return '#16A34A'                    
 }
 
 function corSituacao(situacao) {
@@ -205,7 +221,7 @@ function atualizarDashboard() {
     }
     graficoSetores = new Chart(myChart2, {
         type: 'bar',
-        data: { labels: ['Norte', 'Sul', 'Leste', 'Oeste'], datasets: [{ label: 'Sacas por Hectare', data: [0, 0, 0, 0], backgroundColor: coresSetores }] },
+        data: { labels: ['Norte', 'Sul', 'Leste', 'Oeste'], datasets: [{ label: 'Sacas por Hectare', data: [0, 0, 0, 0], backgroundColor: ['#7b8581', '#7b8581', '#7b8581', '#7b8581']}] },
         options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
     });
     graficoSituacoes = new Chart(myChart3, {
