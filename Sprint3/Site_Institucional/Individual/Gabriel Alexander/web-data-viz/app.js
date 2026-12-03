@@ -23,12 +23,17 @@ var aquariosRouter = require("./src/routes/aquarios");
 var empresasRouter = require("./src/routes/empresas");
 var adminRouter = require("./src/routes/admin");
 var dashboardRouter = require("./src/routes/dashboard")
+var sensoresRouter = require("./src/routes/sensores")
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, "public")));
 
 app.use(cors());
+
+app.get("/dashboard", function (req, res) {
+    res.redirect("/dashboard.html");
+});
 
 app.use("/", indexRouter);
 app.use("/usuarios", usuarioRouter);
@@ -38,6 +43,7 @@ app.use("/aquarios", aquariosRouter);
 app.use("/empresas", empresasRouter);
 app.use("/admin", adminRouter);
 app.use("/dashboard", dashboardRouter);
+app.use("/sensores", sensoresRouter);
 
 app.listen(PORTA_APP, function () {
     console.log(`

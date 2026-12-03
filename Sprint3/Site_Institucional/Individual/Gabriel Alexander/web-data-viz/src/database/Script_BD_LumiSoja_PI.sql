@@ -229,6 +229,38 @@ INSERT INTO leitura_sensor (lux, data_hora, fk_sensor) VALUES
 (39000, NOW(), 3),
 (40000, NOW(), 4);
 
+-- ==================== DADOS DE APRESENTAÇÃO (BANCA) ====================
+-- Objetivo: deixar a dashboard com cenários variados:
+-- - Sensor desativado (id 2)
+-- - Sensor ativo sem leitura (id 5)
+-- - Leituras em perigo, atenção e ideal (ids 1, 3 e 4)
+
+-- Garante estado dos sensores para a apresentação
+UPDATE sensor
+SET ativo = CASE
+    WHEN id = 2 THEN 0
+    ELSE 1
+END;
+
+-- Histórico recente para os gráficos em tempo real
+INSERT INTO leitura_sensor (lux, data_hora, fk_sensor) VALUES
+-- Fazenda Boa Vista (sensor 1) -> última em PERIGO
+(34000, DATE_SUB(NOW(), INTERVAL 20 MINUTE), 1),
+(28000, DATE_SUB(NOW(), INTERVAL 12 MINUTE), 1),
+(14500, DATE_SUB(NOW(), INTERVAL 2 MINUTE), 1),
+
+-- Fazenda Sol Nascente (sensor 3) -> última em ATENÇÃO
+(41000, DATE_SUB(NOW(), INTERVAL 18 MINUTE), 3),
+(76000, DATE_SUB(NOW(), INTERVAL 3 MINUTE), 3),
+
+-- Sítio AgroVerde (sensor 4) -> última em IDEAL
+(37000, DATE_SUB(NOW(), INTERVAL 16 MINUTE), 4),
+(52000, DATE_SUB(NOW(), INTERVAL 1 MINUTE), 4);
+
+-- Importante:
+-- - Sensor 5 permanece ativo sem leitura (situação: sem_dados)
+-- - Sensor 2 permanece desativado (situação: desativado)
+
 -- ==================== SELECTS ====================
 
 

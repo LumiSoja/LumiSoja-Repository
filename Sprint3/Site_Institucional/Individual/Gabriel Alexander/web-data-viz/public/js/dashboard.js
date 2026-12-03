@@ -1,6 +1,3 @@
-var INTERVALO_ATUALIZACAO = 5000;
-var temporizadorAtualizacao = null;
-
 var graficoSetores = null;
 var graficoSituacoes = null;
 
@@ -14,8 +11,9 @@ var elementos = {
     situacaoSelecao: document.getElementById("situacao_selecao"),
     exposicao: document.getElementById("exposicao"),
     abrirSensores: document.getElementById("abrir_sensores"),
-    sensoresDesativados: document.getElementById("sensores_desativados"),
-    sensoresContagem: document.getElementById("sensores_contagem"),
+    sensoresPerigo: document.getElementById("sensores_perigo"),
+    sensoresAtivos: document.getElementById("sensores_ativos"),
+    sensoresInativos: document.getElementById("sensores_inativos"),
     kpiDesc: document.getElementById("kpi_desc"),
     luxDiscrepante: document.getElementById("lux_descrepante"),
     luxDiscrepanteDetalhe: document.getElementById("lux_descrepante_detalhe"),
@@ -167,14 +165,14 @@ function montarResumoDistribuicao(distribuicao) {
 function renderizarKpis(resumo) {
     var situacao = resumo && resumo.situacaoGeral ? resumo.situacaoGeral : "sem_dados";
     var sensoresAtivos = resumo ? (Number(resumo.sensoresAtivos) || 0) : 0;
-    var sensoresInativos = resumo ? (Number(resumo.setoresInativos) || 0) : 0;
+    var sensoresInativos = resumo ? (Number(resumo.sensoresDesativados) || 0) : 0;
 
     elementos.tituloSelecao.textContent = obterNomeFazendaSelecionada();
     elementos.bolinhaSelecao.style.backgroundColor = corSituacao(situacao);
     elementos.kpiDesc.style.backgroundColor = corSituacao(situacao);
 
-    elementos.sensoresDesativados.textContent = numero(sensoresInativos);
-    elementos.sensoresContagem.textContent = numero(sensoresAtivos) + " sensores ativos";
+    elementos.sensoresAtivos.textContent = numero(sensoresAtivos);
+    elementos.sensoresInativos.textContent = numero(sensoresInativos);
     elementos.abrirSensores.style.backgroundColor = sensoresInativos === 0 ? "#16A34A" : "#E52427";
 
     if (resumo && resumo.piorLeituraLux !== null && resumo.piorLeituraLux !== undefined) {
@@ -273,7 +271,7 @@ function renderizarGraficoSetores(dadosSetores) {
         data: {
             labels: labels,
             datasets: [{
-                label: "Lux médio por setor",
+                label: "Lux médio",
                 data: valores,
                 backgroundColor: cores
             }]
@@ -318,7 +316,7 @@ function renderizarGraficoDistribuicao(distribuicao) {
     });
 
     var total = resumo.ideal + resumo.atencao + resumo.perigo;
-    elementos.sensoresDesativados.textContent = numero(resumo.perigo);
+    elementos.sensoresPerigo.textContent = numero(resumo.perigo);
     elementos.resumoDistribuicao.textContent = total + " sensor(es) ativo(s) com leitura no recorte";
 }
 
@@ -378,6 +376,11 @@ function atualizarSensores() {
 }
 
 function atualizarDashboard() {
+    if (window.location.protocol === "file:") {
+        elementos.situacaoSelecao.textContent = "Abra a dashboard por http://localhost:3333/dashboard.html para conectar com a API.";
+        return;
+    }
+
     var fazendaId = elementos.fazendaSelect.value || "todas";
     var setor = elementos.setorSelect.value || "todos";
 
@@ -423,20 +426,9 @@ function abrirSensores() {
     });
 }
 
-function iniciarAtualizacaoAutomatica() {
-    if (temporizadorAtualizacao !== null) {
-        clearInterval(temporizadorAtualizacao);
-    }
-
-    temporizadorAtualizacao = setInterval(function () {
-        atualizarDashboard();
-    }, INTERVALO_ATUALIZACAO);
-}
-
 window.selecionarFazenda = selecionarFazenda;
 window.atualizarDashboard = atualizarDashboard;
 window.abrirSensores = abrirSensores;
 window.atualizarSensores = atualizarSensores;
 
 atualizarDashboard();
-iniciarAtualizacaoAutomatica();
