@@ -2,6 +2,22 @@ var express = require("express");
 var router = express.Router();
 var adminController = require("../controllers/adminController");
 
+function obterPerfilAtual(req) {
+    var perfil = Number(req.headers["x-perfil-acesso"]);
+    return Number.isNaN(perfil) ? null : perfil;
+}
+
+router.use(function (req, res, next) {
+    var perfilAtual = obterPerfilAtual(req);
+
+    if (perfilAtual === 2 || perfilAtual === 4 || perfilAtual === 5) {
+        next();
+        return;
+    }
+
+    res.status(403).json({ mensagem: "Voce nao tem permissao para acessar a administracao." });
+});
+
 router.get("/perfis", function (req, res) {
     adminController.listarPerfis(req, res);
 });

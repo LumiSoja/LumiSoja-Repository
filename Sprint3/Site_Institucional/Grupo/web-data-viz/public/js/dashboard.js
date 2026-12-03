@@ -31,13 +31,32 @@ for (let i = 0; i < fazendas.length; i++) {
 let graficoSetores = null;
 let graficoSituacoes = null;
 
+if (!bloquearAcessoPagina("dashboard")) {
+    // A navegação já foi redirecionada pelo helper de sessão.
+}
+
+function fetchComSessao(url, options) {
+    var configuracao = Object.assign({
+        headers: {
+            "Content-Type": "application/json",
+            "X-PERFIL-ACESSO": sessionStorage.FK_PERFIL_ACESSO || "",
+            "X-FK-EMPRESA": sessionStorage.FK_EMPRESA || ""
+        }
+    }, options || {});
+
+    configuracao.headers = Object.assign({
+        "Content-Type": "application/json",
+        "X-PERFIL-ACESSO": sessionStorage.FK_PERFIL_ACESSO || "",
+        "X-FK-EMPRESA": sessionStorage.FK_EMPRESA || ""
+    }, configuracao.headers || {});
+
+    return fetch(url, configuracao);
+}
+
 function pegarDados_produtividadeSetor(idFazenda) {
     
-    fetch(`dashboard/produtividadeSetor/${idFazenda}`, {
+    fetchComSessao(`dashboard/produtividadeSetor/${idFazenda}`, {
         method: "GET",
-        headers: {
-            "Content-Type": "application/json"
-        }
     })
     .then(function (resposta) {
         
@@ -238,11 +257,8 @@ function selecionarFazenda(id) {
 
 function pegarDados_sensoresInativos(idFazenda) {
     
-    fetch(`dashboard/sensoresInativos/${idFazenda}`, {
+    fetchComSessao(`dashboard/sensoresInativos/${idFazenda}`, {
         method: "GET",
-        headers: {
-            "Content-Type": "application/json"
-        }
     })
     .then(function (resposta) {
         
@@ -266,11 +282,8 @@ function pegarDados_sensoresInativos(idFazenda) {
 
 function pegarDados_piorLeitura(idFazenda) {
     
-    fetch(`dashboard/piorLeitura/${idFazenda}`, {
+    fetchComSessao(`dashboard/piorLeitura/${idFazenda}`, {
         method: "GET",
-        headers: {
-            "Content-Type": "application/json"
-        }
     })
     .then(function (resposta) {
         
@@ -310,11 +323,8 @@ function pegarDados_piorLeitura(idFazenda) {
 
 function pegarDados_perdaLucro(idFazenda) {
     
-    fetch(`dashboard/perdaLucro/${idFazenda}`, {
+    fetchComSessao(`dashboard/perdaLucro/${idFazenda}`, {
         method: "GET",
-        headers: {
-            "Content-Type": "application/json"
-        }
     })
     .then(function (resposta) {
         
@@ -364,4 +374,6 @@ function atualizarSensores() {
     resultado_sensores.innerHTML = quantidade == 0 ? 'Nenhum sensor neste filtro.' : '';
 }
 
-iniciarFazendas();
+if (bloquearAcessoPagina("dashboard")) {
+    iniciarFazendas();
+}

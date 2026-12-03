@@ -1,5 +1,23 @@
 let senhaTentativas = 3;
 
+function destinoPosLogin(perfilId) {
+    if (perfilId === PERFIS_ACESSO.COMUM) {
+        return "index.html";
+    }
+
+    if (perfilId === PERFIS_ACESSO.FUNCIONARIO) {
+        return "dashboard.html";
+    }
+
+    if (perfilId === PERFIS_ACESSO.ADMINISTRADOR ||
+        perfilId === PERFIS_ACESSO.DEV_COMUM ||
+        perfilId === PERFIS_ACESSO.DEV_ADM) {
+        return "telaAdm.html";
+    }
+
+    return "index.html";
+}
+
 function EmailToLowerCase() {
     ipt_email.value = ipt_email.value.toLowerCase();
 }
@@ -60,11 +78,7 @@ function ValidarEmail() {
                     msg_login.style.color = 'white';
 
                     setTimeout(function () {
-                        if (json.fk_perfil_acesso == 1) {
-                            window.location = "telaAdm.html";
-                        } else {
-                            window.location = "dashboard.html";
-                        }
+                        window.location = destinoPosLogin(Number(json.fk_perfil_acesso));
                     }, 1500);
                 });
             } else {
