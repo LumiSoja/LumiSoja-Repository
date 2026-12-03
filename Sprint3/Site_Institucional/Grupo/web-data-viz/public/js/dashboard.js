@@ -1,8 +1,5 @@
-// Dashboard estática: valores fictícios para apresentar a interface.
-// Não recebe dados reais do Arduino e não consulta o MySQL.
 
 let setores = ['norte', 'sul', 'leste', 'oeste'];
-let horarios = ['06:00', '07:30', '09:00', '10:30', '12:00', '13:00', '14:00'];
 let fatores = [0.04, 0.28, 0.70, 1.08, 1.20, 1.08, 1];
 
 // Cada vetor de leituras acompanha os setores na ordem acima.
@@ -34,11 +31,65 @@ for (let i = 0; i < fazendas.length; i++) {
 let graficoSetores = null;
 let graficoSituacoes = null;
 
+function pegarDados_produtividadeSetor(idFazenda) {
+    
+    fetch(`dashboard/produtividadeSetor/${idFazenda}`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json"
+        }
+    })
+    .then(function (resposta) {
+        
+        if(resposta.ok) {
+
+            return resposta.json()
+        }
+    })
+    .then(function (dados){
+
+        let valoresSetores = [0,0,0,0]
+        let coresProdutividade = [
+            corSituacao('Sem dados'),
+            corSituacao('Sem dados'),
+            corSituacao('Sem dados'),
+            corSituacao('Sem dados')
+        ]
+
+        for(let i = 0; i < dados.length; i++) {
+
+            let nomeSetor = dados[i].setor.toLowerCase()
+            let posicao = setores.indexOf(nomeSetor)
+
+            if (posicao != -1) {
+
+                let sacas = Number(dados[i].sacas)
+                valoresSetores[posicao] = sacas
+                coresProdutividade[posicao] = corProdutividade(sacas)
+            }
+        }
+
+        graficoSetores.data.datasets[0].data = valoresSetores
+        graficoSetores.data.datasets[0].backgroundColor = coresProdutividade
+        graficoSetores.update()
+    })
+    .catch(function(erro) {
+        console.error(erro)
+    })
+}
+
 function situacaoLux(lux) {
     if (lux == null) return 'Sem dados';
     if (lux <= 15000 || lux >= 80000) return 'Perigo';
     if (lux <= 21500 || lux >= 73500) return 'Atenção';
     return 'Ideal';
+}
+
+function corProdutividade(sacas) {
+    if (sacas == null) return '#7b8581'   
+    if (sacas < 40) return '#E52427'   
+    if (sacas <= 50) return '#FF9F0A'
+    return '#16A34A'                    
 }
 
 function corSituacao(situacao) {
@@ -101,8 +152,12 @@ function atualizarDashboard() {
     titulo_selecao.innerHTML = nome;
     bolinha_selecao.style.backgroundColor = '#7b8581';
     sensores_contagem.innerHTML = '20' + ' setores monitorados';
+    
     pegarDados_sensoresInativos(escolhaFazenda)
     pegarDados_piorLeitura(escolhaFazenda)
+    pegarDados_produtividadeSetor(escolhaFazenda)
+    pegarDados_perdaLucro(escolhaFazenda)
+    
     sem_leituras.hidden = ativos.length > 0;
 
     let mediaGeral = 0;
@@ -115,14 +170,7 @@ function atualizarDashboard() {
     }
 
     bolinha_selecao.style.backgroundColor = corSituacao(risco);
-    // lux_descrepante.innerHTML = ativos.length > 0 ? mediaGeral + ' lux' : '—';
-    kpi_desc.style.backgroundColor = corSituacao(risco)
-    // risco_atual.innerHTML = risco;
-    // risco_atual.style.color = corSituacao(risco);
-    // risco_detalhe.innerHTML = ideal + ' ideal, ' + atencao + ' atenção, ' + perigo + ' perigo';
-    // risco_local.innerHTML = nome + (escolhaSetor == 'todos' ? '' : ' - Setor ' + escolhaSetor);
     situacao_selecao.innerHTML = 'Dados de exemplo para demonstração do sistema.';
-    // lux_detalhe.innerHTML = 'Média de ' + ativos.length + ' sensor(es) ativo(s)';
     resumo_distribuicao.innerHTML = 'Setores com leitura: ' + ativos.length;
 
     // Estimativa simples de exposição a partir da curva ilustrativa de 06h a 14h.
@@ -133,9 +181,7 @@ function atualizarDashboard() {
         historico.push(leituraHora);
         if (leituraHora > 15000 && i > 0) horas += 8 / (fatores.length - 1);
     }
-    exposicao.innerHTML = ativos.length > 0 ? 'R$' + '100.000,00' : '—';
-    // meta_exposicao.innerHTML = 'Meta de 12h (curva demonstrativa)';
-
+    
     let linhasTabela = '';
     for (let i = 0; i < fazendas.length; i++) {
         let soma = 0;
@@ -164,16 +210,9 @@ function atualizarDashboard() {
         return;
     }
 
-    // if (graficoHistorico != null) graficoHistorico.destroy();
     if (graficoSetores != null) graficoSetores.destroy();
     if (graficoSituacoes != null) graficoSituacoes.destroy();
 
-    /* graficoHistorico = new Chart(myChart, {
-        type: 'line',
-        data: { labels: horarios, datasets: [{ label: 'Luminosidade (Lux)', data: historico, borderColor: '#E5B32D', backgroundColor: '#E5B32D', tension: 0.4 }] },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
-    });
-    */
     let coresSetores = [];
     for (let i = 0; i < medias.length; i++) {
         if (contagens[i] > 0) medias[i] = Math.round(medias[i] / contagens[i]);
@@ -182,7 +221,7 @@ function atualizarDashboard() {
     }
     graficoSetores = new Chart(myChart2, {
         type: 'bar',
-        data: { labels: ['Norte', 'Sul', 'Leste', 'Oeste'], datasets: [{ label: 'Sacas por Hectare', data: [5, 15, 25, 35, 45, 55], backgroundColor: coresSetores }] },
+        data: { labels: ['Norte', 'Sul', 'Leste', 'Oeste'], datasets: [{ label: 'Sacas por Hectare', data: [0, 0, 0, 0], backgroundColor: ['#7b8581', '#7b8581', '#7b8581', '#7b8581']}] },
         options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
     });
     graficoSituacoes = new Chart(myChart3, {
@@ -190,13 +229,6 @@ function atualizarDashboard() {
         data: { labels: ['Ideal', 'Atenção', 'Perigo'], datasets: [{ data: [ideal, atencao, perigo], backgroundColor: ['#16A34A', '#FF9F0A', '#E52427'] }] },
         options: { responsive: true, maintainAspectRatio: false }
     });
-    /*
-    let texto = '';
-    for (let i = 0; i < historico.length; i++) {
-        texto += horarios[i] + ': ' + numero(historico[i]) + ' lux<br>';
-    }
-    valores_historico.innerHTML = texto;
-    */
 }
 
 function selecionarFazenda(id) {
@@ -242,6 +274,10 @@ function pegarDados_piorLeitura(idFazenda) {
     })
     .then(function (resposta) {
         
+        if (resposta.status == 204) {
+            return null
+        }
+
         if(resposta.ok) {
 
             return resposta.json()
@@ -249,14 +285,50 @@ function pegarDados_piorLeitura(idFazenda) {
     })
     .then(function (dados){
 
+        if (!dados || dados.pior_leitura == null) {
+            lux_descrepante.innerHTML = 'Sem dados'
+            lux_descrepante2.innerHTML = ''
+            kpi_desc.style.backgroundColor = corSituacao('Sem dados')
+            return
+        }
+
         let pior_leitura = dados.pior_leitura
         let setor = dados.setor
         let fazenda = dados.fazenda
         let situacao = dados.sitacao
 
-        lux_descrepante.innerHTML = pior_leitura
+        let corKpi = situacaoLux(pior_leitura)
+        kpi_desc.style.backgroundColor = corSituacao(corKpi)
 
+        lux_descrepante.innerHTML = `${pior_leitura} lux`
         idFazenda == 'todas' ? lux_descrepante2.innerHTML = `(${setor}) - (${fazenda})` : lux_descrepante2.innerHTML = ``
+    })
+    .catch(function(erro) {
+        console.error(erro)
+    })
+}
+
+function pegarDados_perdaLucro(idFazenda) {
+    
+    fetch(`dashboard/perdaLucro/${idFazenda}`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json"
+        }
+    })
+    .then(function (resposta) {
+        
+        if(resposta.ok) {
+
+            return resposta.json()
+        }
+    })
+    .then(function (dados){
+        
+        let perdaLucro = dados.receita
+
+        perda_lucro_estimada.innerHTML = `R$${numero(perdaLucro)},00`
+        perdaLucro > 0 ? perda_lucro.style.backgroundColor = '#E52427' : perda_lucro.style.backgroundColor = '#16A34A'  
     })
     .catch(function(erro) {
         console.error(erro)

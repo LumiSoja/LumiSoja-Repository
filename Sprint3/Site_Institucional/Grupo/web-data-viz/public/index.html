@@ -164,12 +164,6 @@
                         </div>
 
                         <div class="campoChamado">
-                            <label for="ch_matricula">Matrícula / CPF</label>
-                            <input type="text" id="ch_matricula" maxlength="20"
-                                placeholder="000.000.000-00 ou matrícula">
-                        </div>
-
-                        <div class="campoChamado">
                             <label for="ch_email">E-mail para retorno <span class="obrigatorio">*</span></label>
                             <input type="email" id="ch_email" maxlength="65" placeholder="voce@empresa.com">
                         </div>
@@ -191,8 +185,8 @@
                         </div>
 
                         <div class="campoChamado">
-                            <label for="ch_setor">Setor / Unidade <span class="obrigatorio">*</span></label>
-                            <input type="text" id="ch_setor" maxlength="80" placeholder="Ex.: TI, Comercial, Filial SP">
+                            <label for="ch_empresa">Empresa <span class="obrigatorio">*</span></label>
+                            <input type="text" id="ch_empresa" maxlength="80" placeholder="Nome da sua empresa">
                         </div>
                     </div>
                 </fieldset>
@@ -216,45 +210,12 @@
                             <textarea id="ch_descricao" maxlength="2000" rows="4"
                                 placeholder="Descreva o que você estava tentando fazer e o que deu errado..."></textarea>
                         </div>
-
-                        <div class="campoChamado campoChamado--total">
-                            <label for="ch_erro">Mensagem de erro exibida na tela</label>
-                            <textarea id="ch_erro" maxlength="1000" rows="3"
-                                placeholder="Cole aqui o texto ou código de erro que apareceu, se houver..."></textarea>
-                            <small class="notaChamado">Se possível, copie e cole o texto exato da mensagem.</small>
-                        </div>
                     </div>
                 </fieldset>
 
                 <fieldset class="grupoChamado">
                     <legend class="legendaChamado">
                         <span class="numeroPasso">3</span>
-                        Onde Está Acontecendo
-                    </legend>
-
-                    <div class="gradeFormulario">
-                        <div class="campoChamado campoChamado--largo">
-                            <label for="ch_sistema">Sistema ou equipamento afetado <span
-                                    class="obrigatorio">*</span></label>
-                            <input type="text" id="ch_sistema" maxlength="100"
-                                placeholder="Ex.: LumiSoja Dashboard, Impressora HP, Notebook Dell">
-                        </div>
-
-                        <div class="campoChamado">
-                            <label for="ch_dispositivo">Dispositivo em uso <span class="obrigatorio">*</span></label>
-                            <select id="ch_dispositivo">
-                                <option value="">Selecione...</option>
-                                <option value="Computador / Notebook">Computador / Notebook</option>
-                                <option value="Celular / Tablet">Celular / Tablet</option>
-                                <option value="Outro">Outro</option>
-                            </select>
-                        </div>
-                    </div>
-                </fieldset>
-
-                <fieldset class="grupoChamado">
-                    <legend class="legendaChamado">
-                        <span class="numeroPasso">4</span>
                         Histórico e Frequência
                     </legend>
 
@@ -276,57 +237,16 @@
                                 <option value="Apenas uma vez">Aconteceu apenas uma vez</option>
                             </select>
                         </div>
-
-                        <div class="campoChamado campoChamado--total">
-                            <label for="ch_mudanca">Houve alguma mudança recente antes do erro? <span
-                                    class="obrigatorio">*</span></label>
-                            <select id="ch_mudanca">
-                                <option value="">Selecione...</option>
-                                <option value="Troca de senha">Troca de senha</option>
-                                <option value="Atualização de programa / sistema">Atualização de programa / sistema
-                                </option>
-                                <option value="Troca de equipamento">Troca de equipamento</option>
-                                <option value="Mais de uma mudança">Mais de uma mudança</option>
-                                <option value="Nenhuma mudança">Nenhuma mudança que eu saiba</option>
-                            </select>
-                            <textarea id="ch_mudanca_detalhe" maxlength="500" rows="2"
-                                placeholder="Se houver, descreva brevemente a mudança..."
-                                style="margin-top:8px;"></textarea>
-                        </div>
                     </div>
                 </fieldset>
 
                 <fieldset class="grupoChamado">
                     <legend class="legendaChamado">
-                        <span class="numeroPasso">5</span>
+                        <span class="numeroPasso">4</span>
                         Urgência e Impacto
                     </legend>
 
                     <div class="gradeFormulario">
-                        <div class="campoChamado">
-                            <label for="ch_bloqueio">Você está totalmente parado? <span
-                                    class="obrigatorio">*</span></label>
-                            <select id="ch_bloqueio">
-                                <option value="">Selecione...</option>
-                                <option value="Sim, totalmente parado">Sim, estou completamente parado</option>
-                                <option value="Parcial, com dificuldade">Consigo contornar, mas com dificuldade</option>
-                                <option value="Não, trabalha normalmente">Não, consigo trabalhar normalmente</option>
-                            </select>
-                        </div>
-
-                        <div class="campoChamado">
-                            <label for="ch_abrangencia">Quantas pessoas são afetadas? <span
-                                    class="obrigatorio">*</span></label>
-                            <select id="ch_abrangencia">
-                                <option value="">Selecione...</option>
-                                <option value="Somente eu">Somente eu</option>
-                                <option value="Parte da minha equipe">Parte da minha equipe</option>
-                                <option value="Toda a minha equipe / setor">Toda a minha equipe / setor</option>
-                                <option value="Múltiplos setores ou empresa toda">Múltiplos setores ou empresa toda
-                                </option>
-                            </select>
-                        </div>
-
                         <div class="campoChamado">
                             <label for="ch_prioridade">Prioridade do chamado <span class="obrigatorio">*</span></label>
                             <select id="ch_prioridade">
@@ -351,6 +271,9 @@
     </main>
 
     <footer class="rodape" id="rodape"></footer>
+    <noscript>
+        <p>Ative o JavaScript para usar o site.</p>
+    </noscript>
 </body>
 
 </html>
