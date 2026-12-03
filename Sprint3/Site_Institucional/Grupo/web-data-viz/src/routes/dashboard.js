@@ -8,11 +8,23 @@ function obterPerfilAtual(req) {
     return Number.isNaN(perfil) ? null : perfil;
 }
 
-router.use(function (req, res, next) {
-    var perfilAtual = obterPerfilAtual(req);
+function obterEmpresaAtual(req) {
+    var empresa = Number(req.headers["x-fk-empresa"]);
+    return Number.isNaN(empresa) ? null : empresa;
+}
 
-    if (perfilAtual === 2 || perfilAtual === 3 || perfilAtual === 4 || perfilAtual === 5) {
+router.use(function (req, res, next) {
+    
+    var perfilAtual = obterPerfilAtual(req);
+    var empresaAtual = obterEmpresaAtual(req);
+
+    if ((perfilAtual === 2 || perfilAtual === 3 || perfilAtual === 4 || perfilAtual === 5) && empresaAtual !== null) {
         next();
+        return;
+    }
+
+    if (empresaAtual === null) {
+        res.status(400).json({ mensagem: "FK_EMPRESA ausente ou inválido no cabeçalho." });
         return;
     }
 

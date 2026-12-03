@@ -241,7 +241,7 @@ function atualizarDashboard() {
     graficoSetores = new Chart(myChart2, {
         type: 'bar',
         data: { labels: ['Norte', 'Sul', 'Leste', 'Oeste'], datasets: [{ label: 'Sacas por Hectare', data: [0, 0, 0, 0], backgroundColor: ['#7b8581', '#7b8581', '#7b8581', '#7b8581']}] },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 70 } } }
     });
     graficoSituacoes = new Chart(myChart3, {
         type: 'doughnut',

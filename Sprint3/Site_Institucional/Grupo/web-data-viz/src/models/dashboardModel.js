@@ -1,96 +1,76 @@
 var database = require("../database/config");
 
-function pegarDados_sensoresInativos(idFazenda) {
+function sqlNumero(valor) {
+    var numero = Number(valor)
+    return Number.isNaN(numero) ? null : numero
+}
 
-    if(idFazenda == 'todas') {
+function montarFiltroEmpresaEFazenda(idFazenda, fkEmpresa) {
+    
+    var empresa = sqlNumero(fkEmpresa)
+    var filtros = [`empresa_id = ${empresa}`]
 
-        var instrucaoSql = `SELECT
-                        COUNT(DISTINCT ativo) AS setores_inativos
-                        FROM sensor
-                        WHERE ativo = 0`
+        if (idFazenda !== "todas") {
+           filtros.push(`fazenda_id = ${sqlNumero(idFazenda)}`)
+        }
+
+        return `WHERE ${filtros.join(" AND ")}`
     }
 
-    else {
+function pegarDados_sensoresInativos(idFazenda, fkEmpresa) {
 
-        var instrucaoSql = `SELECT
-                        setores_inativos
-                        FROM vw_kpi_inativos
-                        WHERE fazenda_id = ${idFazenda}`
-    }
+    var instrucaoSql = `SELECT
+                    COALESCE(SUM(setores_inativos), 0) AS setores_inativos
+                    FROM vw_kpi_inativos
+                    ${montarFiltroEmpresaEFazenda(idFazenda, fkEmpresa)}`
 
     return database.executar(instrucaoSql);     
 }
 
-function pegarDados_produtividadeSetor(idFazenda) {
-
-    if(idFazenda == 'todas') {
-
-        var instrucaoSql = `SELECT
-                            setor,
-                            SUM(sacas_por_hectare) AS sacas
-                            FROM vw_produtividade_fazenda_setor
-                            GROUP BY setor
-                            ORDER BY setor`
-    }
-
-    else {
-
-        var instrucaoSql = `SELECT
-                            setor,
-                            SUM(sacas_por_hectare) AS sacas
-                            FROM vw_produtividade_fazenda_setor
-                            WHERE fazenda_id = ${idFazenda}
-                            GROUP BY setor
-                            ORDER BY setor`
-    }
+function pegarDados_produtividadeSetor(idFazenda, fkEmpresa) {
+       
+    var instrucaoSql = `SELECT
+                        setor,
+                        SUM(sacas_por_hectare) AS sacas
+                        FROM vw_produtividade_fazenda_setor
+                        ${montarFiltroEmpresaEFazenda(idFazenda, fkEmpresa)}
+                        GROUP BY setor
+                        ORDER BY setor`
 
     return database.executar(instrucaoSql);     
 }
 
-function pegarDados_perdaLucro(idFazenda) {
+function pegarDados_perdaLucro(idFazenda, fkEmpresa) {
+    var instrucaoSql = `SELECT
+                        COALESCE(SUM(receita_bruta_potencial) * 0.4, 0) AS receita
+                        FROM vw_dashboard_financeiro
+                        ${montarFiltroEmpresaEFazenda(idFazenda, fkEmpresa)}`
+ 
+     return database.executar(instrucaoSql);     
+}
 
-    if(idFazenda == 'todas') {
-
-        var instrucaoSql = `SELECT
-                            SUM(receita_bruta_potencial) * 0.4
-                            AS receita 
-                            FROM vw_dashboard_financeiro;`
-    }
-
-    else {
-
-        var instrucaoSql = `SELECT receita_bruta_potencial * 0.4 AS receita 
-                            FROM vw_dashboard_financeiro WHERE fazenda_id = ${idFazenda};`
-    }
-
+function pegarDados_perdaLucro(idFazenda, fkEmpresa) {
+    
+    var instrucaoSql = `SELECT
+                        COALESCE(SUM(receita_bruta_potencial) * 0.4, 0) AS receita
+                        FROM vw_dashboard_financeiro
+                        ${montarFiltroEmpresaEFazenda(idFazenda, fkEmpresa)}`
+ 
     return database.executar(instrucaoSql);     
 }
 
-function pegarDados_piorLeitura(idFazenda) {
-
-    if(idFazenda == 'todas') {
-
-        var instrucaoSql = `SELECT
+function pegarDados_piorLeitura(idFazenda, fkEmpresa) {
+    var instrucaoSql = `SELECT
                         lux AS pior_leitura,
                         setor,
                         nome_fazenda AS fazenda,
                         situacao
                         FROM vw_kpi_discrepancia
+                        ${montarFiltroEmpresaEFazenda(idFazenda, fkEmpresa)}
+                        ORDER BY lux ASC
                         LIMIT 1`
-    }
-
-    else {
-
-        var instrucaoSql = `SELECT
-                        lux AS pior_leitura,
-                        setor,
-                        nome_fazenda AS fazenda,
-                        situacao
-                        FROM vw_kpi_discrepancia
-                        WHERE fazenda_id = ${idFazenda}`
-    }
-
-    return database.executar(instrucaoSql);    
+ 
+     return database.executar(instrucaoSql);    
 }
 
 module.exports = {
