@@ -5,7 +5,20 @@
 
 
 
-// API do Jira espera modelo padrão para criação de um issue/task
+// API do Jira espera modelo padrão para criação de um issue/task.
+// Utilitário: converte texto em ADF simples (cada linha vira parágrafo) ---
+function textToADF(text) {
+    const lines = String(text).split(/\r?\n/);
+    const content = lines.map(line => {
+        if (line.trim() === '') {
+            return { type: 'paragraph', content: [] };
+        }
+        return { type: 'paragraph', content: [{ type: 'text', text: line }] };
+    });
+    return { type: 'doc', version: 1, content: content };
+}
+
+
 
 function criarChamado(req, res) {
 
@@ -62,22 +75,26 @@ function criarChamado(req, res) {
     } else {
         // Ao menos vazios os campos não estão, neste cenário, supostamente. Seguem os dados de forma estruturada para mensagem no card do Jira:
 
-        const description = `
-            Solicitante: ${nome} - empresa: ${empresa}\n
-            Email do solicitante: ${email} - telefone do solicitante: ${telefone}\n
-            Protocolo do chamado: ${protocolo}.
-            \n\n
 
-            Descrição da ocorrência: \n
-            ${descricao}
-            \n\n
-            Data de início: ${dataInicio} - frequência: ${frequencia}.
-            \n
-            
-            Prioridade percebida pelo solicitante: ${prioridade}
-            \n\n
-            Canal de retorno dado como preferência: ${canal}.
-        `; // provavelmente não é possível enviar html ou "formatação de código" (\n) ao Jira, mas a esperança de pular linhas facilmente é a última que morre...
+        const description = [
+            `Solicitante: ${nome}`,
+            `Empresa: ${empresa}`,
+            `E-mail do solicitante: ${email}`,
+            `Telefone do solicitante: ${telefone}`,
+            '',
+            `Protocolo do chamado: ${protocolo}`,
+            '',
+            `Descrição da ocorrência: ${descricao}`,
+            '',
+            `Data de início: ${dataInicio}`,
+            `Frequência: ${frequencia}`,
+            `Prioridade (percebida pelo usuário): ${prioridade}`,
+            '',
+            `Canal preferido: ${canal}`
+        ].join('\n');
+
+        // converte para ADF
+        const descriptionADF = textToADF(description);
 
         const priorityMap = JSON.parse(process.env.JIRA_PRIORITY_MAP_JSON || '{}');
         const mappedPriority = priorityMap[prioridade] || 'Low';
@@ -86,10 +103,10 @@ function criarChamado(req, res) {
 
             "fields": {
                 project: { key: process.env.JIRA_PROJECT_KEY },
-                "summary": titulo,
-                "description": description,
-                "issuetype": { "name": process.env.JIRA_ISSUE_TYPE },
-                "priority": { "name": mappedPriority }
+                summary: titulo,
+                description: descriptionADF,
+                issuetype: { name: process.env.JIRA_ISSUE_TYPE || 'Task'},
+                priority: { name: mappedPriority }
             }
         };
 

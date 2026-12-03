@@ -27,6 +27,10 @@ var referencias = {
     listaFazendas: document.getElementById("lista_fazendas")
 };
 
+if (!bloquearAcessoPagina("admin")) {
+    // O helper de sessão já redirecionou a página.
+}
+
 function textoSeguro(texto) {
     return String(texto === undefined || texto === null ? "" : texto)
         .replaceAll("&", "&amp;")
@@ -55,6 +59,151 @@ function numeroOuNulo(texto) {
     return Number.isNaN(numero) ? null : numero;
 }
 
+function perfilAtual() {
+    return obterPerfilAtualId();
+}
+
+function empresaAtual() {
+    return obterEmpresaAtualId();
+}
+
+function usuarioAtualId() {
+    var id = Number(sessionStorage.ID_USUARIO);
+    return Number.isNaN(id) ? null : id;
+}
+
+function ehAdministrador() {
+    return perfilAtual() === PERFIS_ACESSO.ADMINISTRADOR;
+}
+
+function ehDevComum() {
+    return perfilAtual() === PERFIS_ACESSO.DEV_COMUM;
+}
+
+function ehDevAdm() {
+    return perfilAtual() === PERFIS_ACESSO.DEV_ADM;
+}
+
+function podeVerAreaDev() {
+    return ehDevAdm();
+}
+
+function ajustarInterfacePorPerfil() {
+    var areaDev = document.getElementById("area_dev");
+
+    if (areaDev) {
+        areaDev.hidden = !podeVerAreaDev();
+    }
+}
+
+function perfisDisponiveisParaCadastro() {
+    if (ehDevAdm()) {
+        return perfis;
+    }
+
+    if (ehAdministrador() || ehDevComum()) {
+        return perfis.filter(function (perfil) {
+            return Number(perfil.id) === PERFIS_ACESSO.FUNCIONARIO;
+        });
+    }
+
+    return [];
+}
+
+function perfisDisponiveisParaEdicao() {
+    if (ehDevAdm() || ehDevComum()) {
+        return perfis;
+    }
+
+    if (ehAdministrador()) {
+        return perfis.filter(function (perfil) {
+            return Number(perfil.id) === PERFIS_ACESSO.FUNCIONARIO;
+        });
+    }
+
+    return [];
+}
+
+function empresasDisponiveisParaCadastro() {
+    if (ehAdministrador()) {
+        return empresas.filter(function (empresa) {
+            return Number(empresa.id) === empresaAtual();
+        });
+    }
+
+    if (ehDevComum() || ehDevAdm()) {
+        return empresas;
+    }
+
+    return [];
+}
+
+function empresasDisponiveisParaEdicao() {
+    if (ehAdministrador()) {
+        return empresas.filter(function (empresa) {
+            return Number(empresa.id) === empresaAtual();
+        });
+    }
+
+    if (ehDevComum() || ehDevAdm()) {
+        return empresas;
+    }
+
+    return [];
+}
+
+function usuarioPodeAparecer(usuario) {
+    if (ehAdministrador()) {
+        return Number(usuario.perfilId) === PERFIS_ACESSO.FUNCIONARIO && Number(usuario.empresaId) === empresaAtual();
+    }
+
+    return true;
+}
+
+function usuarioPodeSerEditado(usuario) {
+    if (ehDevAdm() || ehDevComum()) {
+        return true;
+    }
+
+    if (ehAdministrador()) {
+        return Number(usuario.perfilId) === PERFIS_ACESSO.FUNCIONARIO && Number(usuario.empresaId) === empresaAtual();
+    }
+
+    return false;
+}
+
+function usuarioPodeSerExcluido(usuario) {
+    if (!ehDevAdm()) {
+        return false;
+    }
+
+    return Number(usuario.id) !== usuarioAtualId();
+}
+
+function usuarioPodeMudarEmpresa(usuario) {
+    if (ehDevAdm() || ehDevComum()) {
+        return true;
+    }
+
+    if (ehAdministrador()) {
+        return Number(usuario.perfilId) === PERFIS_ACESSO.FUNCIONARIO && Number(usuario.empresaId) === empresaAtual();
+    }
+
+    return false;
+}
+
+function usuarioPodeMudarPerfil(usuario) {
+    if (ehDevAdm() || ehDevComum()) {
+        return true;
+    }
+
+    if (ehAdministrador()) {
+        return Number(usuario.perfilId) === PERFIS_ACESSO.FUNCIONARIO && Number(usuario.empresaId) === empresaAtual();
+    }
+
+    return false;
+}
+
 function formatarMoedaOuZero(valor) {
     var numero = Number(valor);
     if (Number.isNaN(numero)) {
@@ -65,11 +214,19 @@ function formatarMoedaOuZero(valor) {
 }
 
 async function requisitarJson(url, options) {
-    var resposta = await fetch(url, Object.assign({
-        headers: {
-            "Content-Type": "application/json"
-        }
-    }, options || {}));
+    var configuracao = Object.assign({}, options || {});
+
+    configuracao.headers = Object.assign({
+        "Content-Type": "application/json",
+        "X-PERFIL-ACESSO": sessionStorage.FK_PERFIL_ACESSO || "",
+        "X-FK-EMPRESA": sessionStorage.FK_EMPRESA || ""
+    }, configuracao.headers || {});
+
+    var resposta = await fetch(url, configuracao);
+
+    if (resposta.status === 204) {
+        return null;
+    }
 
     var texto = await resposta.text();
     var dados = null;
@@ -127,51 +284,77 @@ function getEmpresaPorId(id) {
 }
 
 function atualizarSelects() {
-    preencherSelect(referencias.empresaUsuario, empresas, "Selecione a empresa", function (empresa) {
+    var empresasCadastro = empresasDisponiveisParaCadastro();
+    var empresasEdicao = empresasDisponiveisParaEdicao();
+    var perfisCadastro = perfisDisponiveisParaCadastro();
+    var perfisEdicao = perfisDisponiveisParaEdicao();
+
+    preencherSelect(referencias.empresaUsuario, empresasCadastro, "Selecione a empresa", function (empresa) {
         return `<option value="${empresa.id}">${textoSeguro(empresa.nome)}</option>`;
     });
 
-    preencherSelect(referencias.empresaFazenda, empresas, "Selecione a empresa", function (empresa) {
+    referencias.empresaUsuario.disabled = ehAdministrador();
+
+    preencherSelect(referencias.empresaFazenda, empresasCadastro, "Selecione a empresa", function (empresa) {
         return `<option value="${empresa.id}">${textoSeguro(empresa.nome)}</option>`;
     });
 
-    preencherSelect(referencias.editarEmpresa, empresas, "Sem empresa", function (empresa) {
+    referencias.empresaFazenda.disabled = !podeVerAreaDev();
+
+    preencherSelect(referencias.editarEmpresa, empresasEdicao, "Sem empresa", function (empresa) {
         return `<option value="${empresa.id}">${textoSeguro(empresa.nome)}</option>`;
     });
 
-    preencherSelect(referencias.acesso, perfis, "Selecione o perfil", function (perfil) {
+    referencias.editarEmpresa.disabled = ehAdministrador();
+
+    preencherSelect(referencias.acesso, perfisCadastro, "Selecione o perfil", function (perfil) {
         return `<option value="${perfil.id}">${textoSeguro(perfil.nome)}</option>`;
     });
 
-    preencherSelect(referencias.editarPerfil, perfis, "Selecione o perfil", function (perfil) {
+    preencherSelect(referencias.editarPerfil, perfisEdicao, "Selecione o perfil", function (perfil) {
         return `<option value="${perfil.id}">${textoSeguro(perfil.nome)}</option>`;
     });
 }
 
 function renderizarUsuarios() {
     var cards = "";
+    var usuariosVisiveis = [];
 
     for (var i = 0; i < usuarios.length; i++) {
-        var usuario = usuarios[i];
+        if (usuarioPodeAparecer(usuarios[i])) {
+            usuariosVisiveis.push(usuarios[i]);
+        }
+    }
+
+    for (var j = 0; j < usuariosVisiveis.length; j++) {
+        var usuario = usuariosVisiveis[j];
         var empresa = usuario.empresaNome || (usuario.empresaId ? getEmpresaPorId(usuario.empresaId)?.nome : "Sem vínculo com empresa");
         var email = usuario.email || "E-mail não informado";
         var telefone = usuario.telefone || "Telefone não informado";
+        var podeEditar = usuarioPodeSerEditado(usuario);
+        var podeExcluir = usuarioPodeSerExcluido(usuario);
 
         cards += `<div class="box"><img src="../assets/img/usuario.svg" alt="">
             <div class="info-box"><span class="nome-usuario">${textoSeguro(usuario.nome)}</span>
             <span class="cargo-usuario">${textoSeguro(usuario.perfilNome || "Sem perfil")}</span>
             <p>${textoSeguro(email)}</p><small>${textoSeguro(telefone)}</small><small>${textoSeguro(empresa)}</small></div>
             <div class="acoes-usuario">
-                <button type="button" onclick="editarUsuario(${usuario.id})">Alterar acesso</button>
-                <button type="button" class="remover" onclick="excluirUsuario(${usuario.id})">x</button>
+                ${podeEditar ? `<button type="button" onclick="editarUsuario(${usuario.id})">Alterar acesso</button>` : ""}
+                ${podeExcluir ? `<button type="button" class="remover" onclick="excluirUsuario(${usuario.id})">x</button>` : ""}
             </div></div>`;
     }
 
     referencias.boxes.innerHTML = cards;
-    referencias.totalUsuarios.textContent = usuarios.length + " usuário(s) cadastrados";
+    referencias.totalUsuarios.textContent = usuariosVisiveis.length + " usuário(s) cadastrados";
 }
 
 function renderizarEmpresas() {
+    if (!podeVerAreaDev()) {
+        referencias.formEmpresa.parentElement.style.display = "none";
+        referencias.formFazenda.parentElement.style.display = "none";
+        return;
+    }
+
     var linhas = "";
 
     for (var i = 0; i < empresas.length; i++) {
@@ -190,6 +373,10 @@ function renderizarEmpresas() {
 }
 
 function renderizarFazendas() {
+    if (!podeVerAreaDev()) {
+        return;
+    }
+
     var linhas = "";
 
     for (var i = 0; i < fazendas.length; i++) {
@@ -215,7 +402,8 @@ function renderizarFazendas() {
 
 function renderizarTela() {
     referencias.nomePerfil.textContent = "Administração";
-    referencias.cargoPerfil.textContent = "Cadastro e gestão via banco de dados";
+    referencias.cargoPerfil.textContent = podeVerAreaDev() ? "Cadastro e gestão via banco de dados" : "Gestão de usuários";
+    ajustarInterfacePorPerfil();
     atualizarSelects();
     renderizarUsuarios();
     renderizarEmpresas();
@@ -224,17 +412,28 @@ function renderizarTela() {
 
 async function carregarDados() {
     try {
-        var resposta = await Promise.all([
+        var promessas = [
             requisitarJson("/admin/perfis"),
             requisitarJson("/admin/usuarios"),
-            requisitarJson("/admin/empresas"),
-            requisitarJson("/admin/fazendas")
-        ]);
+            requisitarJson("/admin/empresas")
+        ];
+
+        if (podeVerAreaDev()) {
+            promessas.push(requisitarJson("/admin/fazendas"));
+        }
+
+        var resposta = await Promise.all(promessas);
 
         perfis = resposta[0] || [];
         usuarios = resposta[1] || [];
         empresas = resposta[2] || [];
-        fazendas = resposta[3] || [];
+        fazendas = podeVerAreaDev() ? (resposta[3] || []) : [];
+
+        if (ehAdministrador()) {
+            usuarios = usuarios.filter(function (usuario) {
+                return usuarioPodeAparecer(usuario);
+            });
+        }
 
         renderizarTela();
     } catch (erro) {
@@ -273,8 +472,23 @@ async function adicionarUsuario() {
         return;
     }
 
-    if ((perfilSelecionado.nome === "Administrador" || perfilSelecionado.nome === "Funcionário") && empresaId === null) {
+    if (!podeAdicionarUsuario()) {
+        referencias.msgUsuario.textContent = "Você não tem permissão para cadastrar usuários.";
+        return;
+    }
+
+    if (ehAdministrador() && perfilId !== PERFIS_ACESSO.FUNCIONARIO) {
+        referencias.msgUsuario.textContent = "Administradores podem cadastrar apenas funcionários.";
+        return;
+    }
+
+    if ((ehAdministrador() || ehDevComum() || ehDevAdm()) && empresaId === null) {
         referencias.msgUsuario.textContent = "Selecione a empresa deste usuário.";
+        return;
+    }
+
+    if (ehAdministrador() && empresaId !== empresaAtual()) {
+        referencias.msgUsuario.textContent = "Administradores só podem cadastrar usuários da própria empresa.";
         return;
     }
 
@@ -302,6 +516,11 @@ async function adicionarUsuario() {
 
 async function adicionarEmpresa() {
     limparMensagens();
+
+    if (!podeAdicionarEmpresa()) {
+        referencias.msgEmpresa.textContent = "Você não tem permissão para cadastrar empresas.";
+        return;
+    }
 
     var nome = valorOuVazio(document.getElementById("nome_empresa").value);
     var razaoSocial = valorOuVazio(document.getElementById("razao_empresa").value);
@@ -348,6 +567,11 @@ async function adicionarEmpresa() {
 
 async function adicionarFazenda() {
     limparMensagens();
+
+    if (!podeAdicionarFazenda()) {
+        referencias.msgFazenda.textContent = "Você não tem permissão para cadastrar fazendas.";
+        return;
+    }
 
     var nome = valorOuVazio(document.getElementById("nome_fazenda").value);
     var empresaId = numeroOuNulo(referencias.empresaFazenda.value);
@@ -406,6 +630,11 @@ function editarUsuario(idUsuario) {
         return;
     }
 
+    if (!usuarioPodeSerEditado(usuario)) {
+        referencias.msgUsuario.textContent = "Você não tem permissão para editar este usuário.";
+        return;
+    }
+
     referencias.editarId.value = usuario.id;
     referencias.editarNome.textContent = usuario.nome;
     referencias.editarPerfil.value = usuario.perfilId;
@@ -427,7 +656,31 @@ async function salvarAcesso() {
         return;
     }
 
-    if ((perfilSelecionado.nome === "Administrador" || perfilSelecionado.nome === "Funcionário") && empresaId === null) {
+    var usuarioSelecionado = null;
+
+    for (var i = 0; i < usuarios.length; i++) {
+        if (Number(usuarios[i].id) === Number(idUsuario)) {
+            usuarioSelecionado = usuarios[i];
+            break;
+        }
+    }
+
+    if (!usuarioSelecionado || !usuarioPodeSerEditado(usuarioSelecionado)) {
+        referencias.msgEditar.textContent = "Você não tem permissão para editar este usuário.";
+        return;
+    }
+
+    if (ehAdministrador() && perfilId !== PERFIS_ACESSO.FUNCIONARIO) {
+        referencias.msgEditar.textContent = "Administradores podem alterar apenas funcionários.";
+        return;
+    }
+
+    if (ehAdministrador() && empresaId !== empresaAtual()) {
+        referencias.msgEditar.textContent = "Administradores só podem vincular usuários à própria empresa.";
+        return;
+    }
+
+    if ((ehAdministrador() || ehDevComum() || ehDevAdm()) && empresaId === null) {
         referencias.msgEditar.textContent = "Selecione a empresa deste usuário.";
         return;
     }
@@ -449,6 +702,20 @@ async function salvarAcesso() {
 }
 
 async function excluirUsuario(idUsuario) {
+    var usuario = null;
+
+    for (var i = 0; i < usuarios.length; i++) {
+        if (Number(usuarios[i].id) === Number(idUsuario)) {
+            usuario = usuarios[i];
+            break;
+        }
+    }
+
+    if (!usuario || !usuarioPodeSerExcluido(usuario)) {
+        referencias.msgUsuario.textContent = "Você não tem permissão para excluir este usuário.";
+        return;
+    }
+
     if (!confirm("Tem certeza que deseja excluir este usuário?")) {
         return;
     }
@@ -465,6 +732,11 @@ async function excluirUsuario(idUsuario) {
 }
 
 async function excluirEmpresa(idEmpresa) {
+    if (!podeAdicionarEmpresa()) {
+        referencias.msgEmpresa.textContent = "Você não tem permissão para excluir empresas.";
+        return;
+    }
+
     if (!confirm("Tem certeza que deseja excluir esta empresa?")) {
         return;
     }
@@ -481,6 +753,11 @@ async function excluirEmpresa(idEmpresa) {
 }
 
 async function excluirFazenda(idFazenda) {
+    if (!podeAdicionarFazenda()) {
+        referencias.msgFazenda.textContent = "Você não tem permissão para excluir fazendas.";
+        return;
+    }
+
     if (!confirm("Tem certeza que deseja excluir esta fazenda?")) {
         return;
     }
@@ -496,4 +773,6 @@ async function excluirFazenda(idFazenda) {
     }
 }
 
-carregarDados();
+if (bloquearAcessoPagina("admin")) {
+    carregarDados();
+}

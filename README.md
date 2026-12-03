@@ -1,44 +1,30 @@
 # 🌱 LumiSoja
-Sistema de monitorização IoT para análise de luminosidade em plantações de soja, focado no apoio à tomada de decisão no agronegócio.
 
-# 📖 Sobre o Projeto
-A soja é uma das principais culturas agrícolas, e o seu desenvolvimento está diretamente ligado à incidência de radiação solar. O LumiSoja é uma solução tecnológica desenvolvida no ambiente académico da São Paulo Tech School, que utiliza telemetria (sensores IoT) para registar dados contínuos de luminosidade na lavoura. O objetivo é transformar essas medições em informações estruturadas, permitindo ao produtor otimizar as suas estratégias de maneio, mitigar riscos climáticos e maximizar a produtividade.
+Sistema de monitoramento IoT para análise de luminosidade em plantações de soja, voltado ao apoio à tomada de decisão no agronegócio.
 
-# 🎯 Funcionalidades Principais
-Captação Contínua (IoT): Utilização de microcontroladores para a leitura em tempo real da incidência solar no campo.
-Dashboard Interativa: Interface web desenvolvida para uma visualização clara, objetiva e intuitiva dos dados captados.
-Simulador Financeiro: Ferramenta integrada na plataforma web para demonstrar a viabilidade e o impacto comercial do projeto ao cliente.
-Armazenamento Estruturado: Persistência de registos de utilizadores, empresas e sensores numa base de dados relacional alojada num ambiente virtualizado.
+---
 
-# 🛠️ Tecnologias e Ferramentas
-Hardware e IoT: Arduino (C/C++), Sensores de Luminosidade (LDR).
-Base de Dados: MySQL.
-Front-end / Web: HTML5, CSS3, JavaScript.
-Infraestrutura: Máquina Virtual com sistema operativo de kernel Linux.
-Prototipagem e Gestão: Figma (Design UI), Trello (Metodologia Ágil Kanban), GitHub (Versionamento).
+## 📖 Sobre o Projeto
 
-# ⚙️ Premissas e Restrições de Operação
-Para garantir o fluxo correto dos dados entre a lavoura e a plataforma web, a implementação exige:
-Conectividade: Os módulos de captação operam obrigatoriamente através de uma rede Wi-Fi de 2.4 GHz (frequência de longo alcance).
-Alimentação Elétrica: O hardware de campo deve ser alimentado com uma tensão contínua não superior a 5V.
-Posicionamento: A área de instalação dos sensores deve estar livre de obstáculos que causem sombreamento constante (como matas ciliares ou variações extremas de relevo).
-Escopo Delimitado: O sistema é estritamente de telemetria e análise. Não realiza automação de processos físicos (como irrigação ou iluminação artificial).
+A soja é uma das principais culturas agrícolas brasileiras, e o seu desenvolvimento está diretamente relacionado à incidência de radiação solar. Em propriedades extensas, o acompanhamento exclusivamente visual não consegue captar variações de luminosidade entre diferentes regiões da lavoura ao longo do dia.
 
-# 👥 A Equipe
-Nascemos com a missão de conectar a inovação tecnológica à realidade do campo, unindo os nossos conhecimentos em desenvolvimento de software e hardware para resolver problemas reais.
+O **LumiSoja** é um projeto acadêmico desenvolvido na **São Paulo Tech School (SPTech)** que integra hardware, aquisição de dados, banco de dados relacional e aplicação web. A plataforma coleta medições de luminosidade em **lux** por setor da fazenda (`Norte`, `Sul`, `Leste` e `Oeste`) e as transforma em informações estruturadas para apoiar a análise operacional do produtor rural.
 
-Desenvolvedores:
+> **Importante:** O LumiSoja é uma ferramenta de apoio à decisão baseada em telemetria. O monitoramento fornece registros para análise, mas não substitui avaliação agronômica nem representa garantia isolada de aumento de produtividade.
 
-Gabriel Pereira
-Gabriel Alexander
-Gustavo Fermino
-Vinicius Oliveira
-Thiago Ishikawa
-Raphael Takakura
+---
 
-Stakeholders e Acompanhamento Estratégico:
+## 🎯 Funcionalidades Principais
 
-Fernando Brandão
-Julia Araripe
+- **Captação de Luminosidade (IoT):** Leitura contínua de luminosidade em `lux` por meio de sensores LDR conectados a um microcontrolador Arduino Uno R3.
+- **Aquisição de Dados (`DatAcquIno`):** Serviço em Node.js responsável por ler os dados via porta serial, tratá-los e persistir os registros no banco de dados.
+- **Armazenamento Estruturado:** Banco de dados relacional MySQL com rastreabilidade de empresas, fazendas, endereços, sensores, leituras históricas, contatos e controle de acesso por perfil.
+- **Dashboard Web:** Interface para acompanhamento por fazenda e setor (`Norte`, `Sul`, `Leste`, `Oeste`), visualização de indicadores, status dos sensores (diferenciando leitura `0 lux` de falha de comunicação / `Sem Leitura`) e gráficos históricos.
+- **Simulador Financeiro (Demonstrativo):** Ferramenta web para comparação de cenários estimados com e sem monitoramento, baseada em premissas configuráveis (sem caráter de previsão garantida de faturamento).
 
-Projeto desenvolvido como requisito académico na São Paulo Tech School.
+---
+
+## 🏗️ Arquitetura e Fluxo de Dados
+
+```text
+Sensor LDR ──► Arduino Uno R3 ──► API Node.js (DatAcquIno) ──► MySQL (VM Linux) ──► Aplicação Web / Dashboard

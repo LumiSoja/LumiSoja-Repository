@@ -1,5 +1,13 @@
 var adminModel = require("../models/adminModel");
 
+var PERFIS_ACESSO = {
+    COMUM: 1,
+    ADMINISTRADOR: 2,
+    FUNCIONARIO: 3,
+    DEV_COMUM: 4,
+    DEV_ADM: 5
+};
+
 function limparTexto(valor) {
     if (valor === undefined || valor === null) {
         return "";
@@ -25,7 +33,76 @@ function campoVazio(valor) {
     return limparTexto(valor) === "";
 }
 
+function obterPerfilAtual(req) {
+    var perfil = Number(req.headers["x-perfil-acesso"]);
+    return Number.isNaN(perfil) ? null : perfil;
+}
+
+function obterEmpresaAtual(req) {
+    var empresa = Number(req.headers["x-fk-empresa"]);
+    return Number.isNaN(empresa) ? null : empresa;
+}
+
+function responderSemPermissao(res, mensagem) {
+    res.status(403).json({ mensagem: mensagem || "Voce nao tem permissao para executar esta acao." });
+}
+
+function podeAcessarAdmin(perfil) {
+    return perfil === PERFIS_ACESSO.ADMINISTRADOR || perfil === PERFIS_ACESSO.DEV_COMUM || perfil === PERFIS_ACESSO.DEV_ADM;
+}
+
+function podeGerirUsuarios(perfil) {
+    return perfil === PERFIS_ACESSO.ADMINISTRADOR || perfil === PERFIS_ACESSO.DEV_COMUM || perfil === PERFIS_ACESSO.DEV_ADM;
+}
+
+function podeGerirEmpresas(perfil) {
+    return perfil === PERFIS_ACESSO.DEV_ADM;
+}
+
+function podeGerirFazendas(perfil) {
+    return perfil === PERFIS_ACESSO.DEV_ADM;
+}
+
+function podeGerirPerfilNovoUsuario(perfil, perfilNovo) {
+    if (perfil === PERFIS_ACESSO.DEV_ADM) {
+        return true;
+    }
+
+    return perfilNovo === PERFIS_ACESSO.FUNCIONARIO;
+}
+
+function podeEditarPerfilUsuario(perfil, perfilNovo) {
+    if (perfil === PERFIS_ACESSO.DEV_ADM || perfil === PERFIS_ACESSO.DEV_COMUM) {
+        return true;
+    }
+
+    return perfilNovo === PERFIS_ACESSO.FUNCIONARIO;
+}
+
+function podeGerirEmpresaDoUsuario(perfil, empresaAtual, empresaUsuario, perfilUsuarioAtual) {
+    if (perfil === PERFIS_ACESSO.DEV_ADM || perfil === PERFIS_ACESSO.DEV_COMUM) {
+        return true;
+    }
+
+    if (perfil === PERFIS_ACESSO.ADMINISTRADOR) {
+        return Number(empresaUsuario) === Number(empresaAtual) && Number(perfilUsuarioAtual) === PERFIS_ACESSO.FUNCIONARIO;
+    }
+
+    return false;
+}
+
+function podeExcluirUsuario(perfil) {
+    return perfil === PERFIS_ACESSO.DEV_ADM;
+}
+
 function listarPerfis(req, res) {
+    var perfilAtual = obterPerfilAtual(req);
+
+    if (!podeAcessarAdmin(perfilAtual)) {
+        responderSemPermissao(res, "Voce nao tem permissao para listar perfis.");
+        return;
+    }
+
     adminModel.listarPerfis()
         .then(function (resultado) {
             res.status(200).json(resultado);
@@ -37,8 +114,22 @@ function listarPerfis(req, res) {
 }
 
 function listarUsuarios(req, res) {
+    var perfilAtual = obterPerfilAtual(req);
+    var empresaAtual = obterEmpresaAtual(req);
+
+    if (!podeAcessarAdmin(perfilAtual)) {
+        responderSemPermissao(res, "Voce nao tem permissao para listar usuarios.");
+        return;
+    }
+
     adminModel.listarUsuarios()
         .then(function (resultado) {
+            if (perfilAtual === PERFIS_ACESSO.ADMINISTRADOR) {
+                resultado = resultado.filter(function (usuario) {
+                    return Number(usuario.perfilId) === PERFIS_ACESSO.FUNCIONARIO && Number(usuario.empresaId) === Number(empresaAtual);
+                });
+            }
+
             res.status(200).json(resultado);
         })
         .catch(function (erro) {
@@ -48,6 +139,8 @@ function listarUsuarios(req, res) {
 }
 
 function cadastrarUsuario(req, res) {
+    var perfilAtual = obterPerfilAtual(req);
+    var empresaAtual = obterEmpresaAtual(req);
     var nome = limparTexto(req.body.nome);
     var cpf = limparTexto(req.body.cpf);
     var senha = limparTexto(req.body.senha);
@@ -56,7 +149,9 @@ function cadastrarUsuario(req, res) {
     var perfilId = extrairNumero(req.body.perfilId);
     var empresaId = req.body.empresaId === "" || req.body.empresaId === undefined || req.body.empresaId === null ? null : Number(req.body.empresaId);
 
-    if (campoVazio(nome)) {
+    if (!podeGerirUsuarios(perfilAtual)) {
+        responderSemPermissao(res, "Voce nao tem permissao para cadastrar usuarios.");
+    } else if (campoVazio(nome)) {
         res.status(400).json({ mensagem: "Informe o nome do usuario." });
     } else if (campoVazio(cpf)) {
         res.status(400).json({ mensagem: "Informe o CPF do usuario." });
@@ -68,8 +163,12 @@ function cadastrarUsuario(req, res) {
         res.status(400).json({ mensagem: "Informe o telefone do usuario." });
     } else if (Number.isNaN(perfilId)) {
         res.status(400).json({ mensagem: "Informe o perfil de acesso." });
-    } else if ((perfilId === 2 || perfilId === 3) && empresaId === null) {
+    } else if (!podeGerirPerfilNovoUsuario(perfilAtual, perfilId)) {
+        res.status(403).json({ mensagem: "Voce nao pode cadastrar esse tipo de usuario." });
+    } else if ((perfilAtual === PERFIS_ACESSO.ADMINISTRADOR || perfilAtual === PERFIS_ACESSO.DEV_COMUM || perfilAtual === PERFIS_ACESSO.DEV_ADM) && empresaId === null) {
         res.status(400).json({ mensagem: "Selecione a empresa para este perfil de usuario." });
+    } else if (perfilAtual === PERFIS_ACESSO.ADMINISTRADOR && empresaId !== empresaAtual) {
+        res.status(403).json({ mensagem: "Administradores so podem cadastrar usuarios da propria empresa." });
     } else {
         adminModel.buscarUsuarioPorCpf(cpf)
             .then(function (usuariosEncontrados) {
@@ -103,20 +202,43 @@ function cadastrarUsuario(req, res) {
 }
 
 function atualizarAcesso(req, res) {
+    var perfilAtual = obterPerfilAtual(req);
+    var empresaAtual = obterEmpresaAtual(req);
     var idUsuario = Number(req.params.id);
     var perfilId = extrairNumero(req.body.perfilId);
     var empresaId = req.body.empresaId === "" || req.body.empresaId === undefined || req.body.empresaId === null ? null : Number(req.body.empresaId);
 
-    if (Number.isNaN(idUsuario)) {
+    if (!podeGerirUsuarios(perfilAtual)) {
+        responderSemPermissao(res, "Voce nao tem permissao para alterar acessos.");
+    } else if (Number.isNaN(idUsuario)) {
         res.status(400).json({ mensagem: "ID do usuario invalido." });
     } else if (Number.isNaN(perfilId)) {
         res.status(400).json({ mensagem: "Informe o perfil de acesso." });
-    } else if ((perfilId === 2 || perfilId === 3) && empresaId === null) {
+    } else if (!podeEditarPerfilUsuario(perfilAtual, perfilId)) {
+        res.status(403).json({ mensagem: "Voce nao pode atribuir este perfil." });
+    } else if ((perfilAtual === PERFIS_ACESSO.ADMINISTRADOR || perfilAtual === PERFIS_ACESSO.DEV_COMUM || perfilAtual === PERFIS_ACESSO.DEV_ADM) && empresaId === null) {
         res.status(400).json({ mensagem: "Selecione a empresa para este perfil de usuario." });
+    } else if (perfilAtual === PERFIS_ACESSO.ADMINISTRADOR && empresaId !== empresaAtual) {
+        res.status(403).json({ mensagem: "Administradores so podem vincular usuarios a propria empresa." });
     } else {
-        adminModel.atualizarAcesso(idUsuario, perfilId, empresaId)
-            .then(function () {
-                res.status(200).json({ mensagem: "Acesso atualizado com sucesso." });
+        adminModel.buscarUsuarioPorId(idUsuario)
+            .then(function (usuariosEncontrados) {
+                if (usuariosEncontrados.length === 0) {
+                    res.status(404).json({ mensagem: "Usuario nao encontrado." });
+                    return null;
+                }
+
+                var usuarioEncontrado = usuariosEncontrados[0];
+
+                if (!podeGerirEmpresaDoUsuario(perfilAtual, empresaAtual, usuarioEncontrado.empresaId, usuarioEncontrado.perfilId)) {
+                    responderSemPermissao(res, "Voce nao tem permissao para alterar este usuario.");
+                    return null;
+                }
+
+                return adminModel.atualizarAcesso(idUsuario, perfilId, empresaId)
+                    .then(function () {
+                        res.status(200).json({ mensagem: "Acesso atualizado com sucesso." });
+                    });
             })
             .catch(function (erro) {
                 console.log(erro);
@@ -126,6 +248,8 @@ function atualizarAcesso(req, res) {
 }
 
 function editarUsuario(req, res) {
+    var perfilAtual = obterPerfilAtual(req);
+    var empresaAtual = obterEmpresaAtual(req);
     var idUsuario = Number(req.params.id);
     var nome = limparTexto(req.body.nome);
     var cpf = limparTexto(req.body.cpf);
@@ -135,7 +259,9 @@ function editarUsuario(req, res) {
     var perfilId = extrairNumero(req.body.perfilId);
     var empresaId = req.body.empresaId === "" || req.body.empresaId === undefined || req.body.empresaId === null ? null : Number(req.body.empresaId);
 
-    if (Number.isNaN(idUsuario)) {
+    if (!podeGerirUsuarios(perfilAtual)) {
+        responderSemPermissao(res, "Voce nao tem permissao para editar usuarios.");
+    } else if (Number.isNaN(idUsuario)) {
         res.status(400).json({ mensagem: "ID do usuario invalido." });
     } else if (campoVazio(nome)) {
         res.status(400).json({ mensagem: "Informe o nome do usuario." });
@@ -149,13 +275,22 @@ function editarUsuario(req, res) {
         res.status(400).json({ mensagem: "Informe o telefone do usuario." });
     } else if (Number.isNaN(perfilId)) {
         res.status(400).json({ mensagem: "Informe o perfil de acesso." });
-    } else if ((perfilId === 2 || perfilId === 3) && empresaId === null) {
+    } else if (!podeEditarPerfilUsuario(perfilAtual, perfilId)) {
+        res.status(403).json({ mensagem: "Voce nao pode atribuir este perfil." });
+    } else if ((perfilAtual === PERFIS_ACESSO.ADMINISTRADOR || perfilAtual === PERFIS_ACESSO.DEV_COMUM || perfilAtual === PERFIS_ACESSO.DEV_ADM) && empresaId === null) {
         res.status(400).json({ mensagem: "Selecione a empresa para este perfil de usuario." });
     } else {
         adminModel.buscarUsuarioPorId(idUsuario)
             .then(function (usuariosEncontrados) {
                 if (usuariosEncontrados.length === 0) {
                     res.status(404).json({ mensagem: "Usuario nao encontrado." });
+                    return null;
+                }
+
+                var usuarioEncontrado = usuariosEncontrados[0];
+
+                if (!podeGerirEmpresaDoUsuario(perfilAtual, empresaAtual, usuarioEncontrado.empresaId, usuarioEncontrado.perfilId)) {
+                    responderSemPermissao(res, "Voce nao tem permissao para editar este usuario.");
                     return null;
                 }
 
@@ -198,9 +333,12 @@ function editarUsuario(req, res) {
 }
 
 function excluirUsuario(req, res) {
+    var perfilAtual = obterPerfilAtual(req);
     var idUsuario = Number(req.params.id);
 
-    if (Number.isNaN(idUsuario)) {
+    if (!podeExcluirUsuario(perfilAtual)) {
+        responderSemPermissao(res, "Voce nao tem permissao para excluir usuarios.");
+    } else if (Number.isNaN(idUsuario)) {
         res.status(400).json({ mensagem: "ID do usuario invalido." });
     } else {
         adminModel.buscarUsuarioPorId(idUsuario)
@@ -226,6 +364,13 @@ function excluirUsuario(req, res) {
 }
 
 function listarEmpresas(req, res) {
+    var perfilAtual = obterPerfilAtual(req);
+
+    if (!podeAcessarAdmin(perfilAtual)) {
+        responderSemPermissao(res, "Voce nao tem permissao para listar empresas.");
+        return;
+    }
+
     adminModel.listarEmpresas()
         .then(function (resultado) {
             res.status(200).json(resultado);
@@ -237,6 +382,13 @@ function listarEmpresas(req, res) {
 }
 
 function cadastrarEmpresa(req, res) {
+    var perfilAtual = obterPerfilAtual(req);
+
+    if (!podeGerirEmpresas(perfilAtual)) {
+        responderSemPermissao(res, "Voce nao tem permissao para cadastrar empresas.");
+        return;
+    }
+
     var nome = limparTexto(req.body.nome);
     var razaoSocial = limparTexto(req.body.razaoSocial);
     var cnpj = limparTexto(req.body.cnpj);
@@ -290,6 +442,13 @@ function cadastrarEmpresa(req, res) {
 }
 
 function editarEmpresa(req, res) {
+    var perfilAtual = obterPerfilAtual(req);
+
+    if (!podeGerirEmpresas(perfilAtual)) {
+        responderSemPermissao(res, "Voce nao tem permissao para editar empresas.");
+        return;
+    }
+
     var idEmpresa = Number(req.params.id);
     var nome = limparTexto(req.body.nome);
     var razaoSocial = limparTexto(req.body.razaoSocial);
@@ -346,6 +505,13 @@ function editarEmpresa(req, res) {
 }
 
 function excluirEmpresa(req, res) {
+    var perfilAtual = obterPerfilAtual(req);
+
+    if (!podeGerirEmpresas(perfilAtual)) {
+        responderSemPermissao(res, "Voce nao tem permissao para excluir empresas.");
+        return;
+    }
+
     var idEmpresa = Number(req.params.id);
 
     if (Number.isNaN(idEmpresa)) {
@@ -371,6 +537,13 @@ function excluirEmpresa(req, res) {
 }
 
 function listarFazendas(req, res) {
+    var perfilAtual = obterPerfilAtual(req);
+
+    if (!podeGerirFazendas(perfilAtual)) {
+        responderSemPermissao(res, "Voce nao tem permissao para listar fazendas.");
+        return;
+    }
+
     adminModel.listarFazendas()
         .then(function (resultado) {
             res.status(200).json(resultado);
@@ -382,6 +555,13 @@ function listarFazendas(req, res) {
 }
 
 function cadastrarFazenda(req, res) {
+    var perfilAtual = obterPerfilAtual(req);
+
+    if (!podeGerirFazendas(perfilAtual)) {
+        responderSemPermissao(res, "Voce nao tem permissao para cadastrar fazendas.");
+        return;
+    }
+
     var nome = limparTexto(req.body.nome);
     var empresaId = extrairNumero(req.body.empresaId);
     var hectare = extrairNumero(req.body.hectare);
@@ -424,6 +604,13 @@ function cadastrarFazenda(req, res) {
 }
 
 function editarFazenda(req, res) {
+    var perfilAtual = obterPerfilAtual(req);
+
+    if (!podeGerirFazendas(perfilAtual)) {
+        responderSemPermissao(res, "Voce nao tem permissao para editar fazendas.");
+        return;
+    }
+
     var idFazenda = Number(req.params.id);
     var nome = limparTexto(req.body.nome);
     var empresaId = extrairNumero(req.body.empresaId);
@@ -471,6 +658,13 @@ function editarFazenda(req, res) {
 }
 
 function excluirFazenda(req, res) {
+    var perfilAtual = obterPerfilAtual(req);
+
+    if (!podeGerirFazendas(perfilAtual)) {
+        responderSemPermissao(res, "Voce nao tem permissao para excluir fazendas.");
+        return;
+    }
+
     var idFazenda = Number(req.params.id);
 
     if (Number.isNaN(idFazenda)) {

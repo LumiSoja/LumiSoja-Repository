@@ -87,13 +87,14 @@ function cadastrarChamado() {
 
         console.log('Dados prontos para envio:', novoChamado);
 
-        fetch("/index/criarChamado", {
+
+        // acredito que esse stringify acaba sendo "ruim" pois depois eu coleto os itens por meio de ".novoChamado.item", então acredito que deva ser necessário remover essa função <------- na verdade isso é irrelevante, mantendo o padrão de pegar dados a partir do objeto no controller tá lindo
+        fetch("/criarChamado", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-            }, // acredito que esse stringify acaba sendo "ruim" pois depois eu coleto os itens por meio de ".novoChamado.item", então acredito que deva ser necessário remover essa função <------- na verdade isso é irrelevante, mantendo o padrão de pegar dados a partir do objeto no controller tá lindo
+            }, 
             body: JSON.stringify({
-
                 novoChamado
             }),
         }).then(function (res) {

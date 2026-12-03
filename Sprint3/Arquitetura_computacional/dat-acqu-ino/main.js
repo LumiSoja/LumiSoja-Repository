@@ -19,11 +19,11 @@ const serial = async (
     // conexão com o banco de dados MySQL
     let poolBancoDados = mysql.createPool(
         {
-            host: '10.18.33.10',
-            user: 'sptech',
-            password: 'urubu100',
+            host: 'localhost',
+            user: 'gabriel_alexander',
+            password: 'G@los1299',
             database: 'LumiSoja',
-            port: 3307
+            port: 3306
         }
     ).promise(); // Cria uma variavel que funciona como uma piscina para registrar credenciais do banco de dados, ele funciona como um gerenciador inteligente para conexões, o pool serve para ser utilizado como uma forma de entrada mais fácil e otimizada do código conseguir enviar dados para o banco, tornando o envio continuo sem a necessidade do mysql se fechar e abrir novamente quando detectar que um dado novo esta chegando.
 
