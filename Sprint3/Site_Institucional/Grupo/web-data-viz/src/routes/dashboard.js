@@ -47,4 +47,12 @@ router.get("/perdaLucro/:idFazenda", function (req, res) {
     dashboardController.pegarDados_perdaLucro(req, res)
 })
 
+router.get("/fazendas", function (req, res) {
+    dashboardController.listarFazendas(req, res)
+})
+
+router.get("/sensores/:idFazenda", function (req, res) {
+    dashboardController.listarSensores(req, res)
+})
+
 module.exports = router;

@@ -73,10 +73,50 @@ function pegarDados_piorLeitura(idFazenda, fkEmpresa) {
      return database.executar(instrucaoSql);    
 }
 
+function listarFazendasPorEmpresa(fkEmpresa) {
+    
+    var instrucaoSql = `SELECT
+                        fazenda_id AS id,
+                        nome_fazenda AS nome,
+                        situacao_geral AS situacao,
+                        setores_monitorados AS setoresMonitorados
+                        FROM vw_dashboard_fazendas
+                        WHERE empresa_id = ${sqlNumero(fkEmpresa)}
+                        ORDER BY nome_fazenda`
+
+    return database.executar(instrucaoSql);
+}
+
+function listarSensoresPorEmpresaEFazenda(idFazenda, fkEmpresa) {
+    
+    var filtros = [`empresa_id = ${sqlNumero(fkEmpresa)}`]
+
+    if (idFazenda !== "todas") {
+        filtros.push(`fazenda_id = ${sqlNumero(idFazenda)}`)
+    }
+
+    var instrucaoSql = `SELECT
+                        sensor_id AS id,
+                        identificacao,
+                        fazenda_id AS fazenda,
+                        nome_fazenda AS nomeFazenda,
+                        setor,
+                        coordenada,
+                        ativo,
+                        lux
+                        FROM vw_dashboard_sensores
+                        WHERE ${filtros.join(" AND ")}
+                        ORDER BY nome_fazenda, setor, identificacao`
+
+    return database.executar(instrucaoSql);
+}
+
 module.exports = {
 
     pegarDados_sensoresInativos,
     pegarDados_piorLeitura,
     pegarDados_produtividadeSetor,
-    pegarDados_perdaLucro
+    pegarDados_perdaLucro,
+    listarFazendasPorEmpresa,
+    listarSensoresPorEmpresaEFazenda
 }

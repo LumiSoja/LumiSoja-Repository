@@ -96,7 +96,6 @@ function pegarDados_piorLeitura(req, res) {
     });
 }
 
-
 function pegarDados_produtividadeSetor(req, res) {
 
     var idFazenda = req.params.idFazenda
@@ -126,10 +125,54 @@ function pegarDados_produtividadeSetor(req, res) {
     });
 }
 
+function listarFazendas(req, res) {
+    
+    var fkEmpresa = obterEmpresaAtual(req)
+
+    if (fkEmpresa === null) {
+        res.status(400).json({ mensagem: "FK_EMPRESA ausente ou inválido." })
+        return
+    }
+
+    dashboardModel.listarFazendasPorEmpresa(fkEmpresa).then(function (resultado) {
+        res.status(200).json(resultado)
+    }).catch(function (erro) {
+        console.log(erro);
+        console.log("Houve um erro ao listar fazendas: ", erro.sqlMessage);
+        res.status(500).json(erro.sqlMessage);
+    });
+}
+
+function listarSensores(req, res) {
+    
+    var idFazenda = req.params.idFazenda
+    var fkEmpresa = obterEmpresaAtual(req)
+
+    if (fkEmpresa === null) {
+        res.status(400).json({ mensagem: "FK_EMPRESA ausente ou inválido." })
+        return
+    }
+
+    if (!idFazendaValido(idFazenda)) {
+        res.status(400).json({ mensagem: "idFazenda inválido." })
+        return
+    }
+
+    dashboardModel.listarSensoresPorEmpresaEFazenda(idFazenda, fkEmpresa).then(function (resultado) {
+        res.status(200).json(resultado)
+    }).catch(function (erro) {
+        console.log(erro);
+        console.log("Houve um erro ao listar sensores: ", erro.sqlMessage);
+        res.status(500).json(erro.sqlMessage);
+    });
+}
+
 module.exports = {
 
     pegarDados_sensoresInativos,
     pegarDados_piorLeitura,
     pegarDados_produtividadeSetor,
-    pegarDados_perdaLucro
+    pegarDados_perdaLucro,
+    listarFazendas,
+    listarSensores
 }
