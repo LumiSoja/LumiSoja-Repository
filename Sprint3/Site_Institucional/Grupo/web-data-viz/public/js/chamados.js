@@ -87,9 +87,35 @@ function cadastrarChamado() {
 
         console.log('Dados prontos para envio:', novoChamado);
 
-        msg_chamado.className = 'mensagemChamado sucesso';
-        msg_chamado.innerHTML = 'Chamado registrado com sucesso! Protocolo: ' + protocolo;
+        fetch("/index/criarChamado", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            }, // acredito que esse stringify acaba sendo "ruim" pois depois eu coleto os itens por meio de ".novoChamado.item", então acredito que deva ser necessário remover essa função <------- na verdade isso é irrelevante, mantendo o padrão de pegar dados a partir do objeto no controller tá lindo
+            body: JSON.stringify({
 
-        limparCampos();
+                novoChamado
+            }),
+        }).then(function (res) {
+
+            if (res.ok) {
+                msg_chamado.className = 'mensagemChamado sucesso';
+                msg_chamado.innerHTML = 'Chamado registrado com sucesso! Protocolo: ' + protocolo;
+                
+                limparCampos();
+                return res.json();
+            } else {
+                return res.json();
+                // throw "Não foi possível registrar o chamado, tente novamente mais tarde.";
+
+            }
+
+        }).catch(function (erro) {
+            console.error("Erro ao enviar o chamado: ", erro);
+
+            msg_chamado.className = 'mensagemChamado erro';
+            msg_chamado.innerHTML = 'Não foi possível registrar o chamado, tente novamente mais tarde.';
+        });
+
     }
 }
