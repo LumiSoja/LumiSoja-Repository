@@ -1,88 +1,7 @@
-<!DOCTYPE html>
-<html lang="pt-br">
+// JS original do cadastro, mantido com pequenas adaptações.
+// Sem servidor: verifica os campos, mas não grava informações.
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LumiSoja - Cadastro Usuário</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="../../Grupo/assetsGeral/estiloNavbarEFooter.css"">
-</head>
-
-<body class="cadastro-usuario">
-    <div class="header">
-        <div class="container">
-            <div class="logo">
-                <img src="./img/LOGO LUMI SOJA.jpeg">
-                <h1 class="titulo">LumiSoja</h1>
-            </div>
-            <ul class="navbar">
-                <a href="#">Home</a> <!-- definir links quando estiverem todos os arquivos na main -->
-                <li>
-                    <a href="#">Tecnologia</a>
-                </li>
-                <li>
-                    <a href="#">Simulador</a>
-                </li>
-                <li>
-                    <a href="#">Cadastro</a>
-                </li>
-                <li>
-                    <a href="#">Login</a>
-                </li>
-            </ul>
-        </div>
-    </div>
-    <h1 class="page-title"><b>Cadastro Usuário</b></h1>
-    <div class="contato">
-        <div id="cabecalho">
-        <div class="contato-texto">
-            <h1>Crie seu acesso e acompanhe cada evolução da sua lavoura.</h1>
-            
-            <div class="email-info">
-                <img class="emoji" src="">
-                <span>contato@lumisoja.com.br</span>
-            </div>
-        </div>
-        </div>
-
-        <div class="containerCadastro">
-            <label for="ipt_nome">Nome Completo</label><br>
-            <input type="text" id="ipt_nome"><br><br>
-            
-            <label for="ipt_cpf">CPF</label><br>
-            <input type="text" id="ipt_cpf" placeholder="XXX.XXX.XXX-XX"><br><br>
-            
-            <label for="ipt_email">E-mail</label><br>
-            <input type="email" id="ipt_email" placeholder="usuario@empresa.com"><br><br>
-            
-            <label for="ipt_tel">Telefone</label><br>
-            <input type="tel" id="ipt_tel" placeholder="(DD) 99999-9999"><br><br>
-            
-            <label for="ipt_senha">Senha</label><br>
-            <input type="password" id="ipt_senha" oninput="mostrarNivelSenha()"><br><br>
-            <div>Nível da senha: <span id="div_nivel">SENHA EM BRANCO</span></div><br>
-
-            <label for="ipt_confirmacao">Confirmar Senha</label><br>
-            <input type="password" id="ipt_confirmacao" oninput="verificarSenhas()"><br>
-            <div id="div_confirmacao"></div><br>
-            
-            <button onclick="cadastrar()">Cadastrar</button><br><br>
-            <div id="div_msg"></div>
-        </div>
-    </div>
-
-
-    <div class="footer">
-        <img class="logo" src="">
-        <span>&copy; 2026 LumiSoja. Monitoramento de luminosidade para o agronegócio brasileiro.</span>
-    </div>
-
-</body>
-</html>
-
-<script>
-    function cadastrar() {
+function cadastrar() {
         let nome = ipt_nome.value;
         let cpf = ipt_cpf.value;
         let email = ipt_email.value;
@@ -169,7 +88,7 @@
         }
 
         else {
-            div_msg.innerHTML = `Senha ${nivelSenha}!<br>Usuário cadastrado com sucesso!<br>`;
+            div_msg.innerHTML = `Senha ${nivelSenha}!<br>Validação concluída! Cadastro demonstrativo: os dados não foram salvos.<br>`;
         }
     }
 
@@ -213,4 +132,3 @@
             div_confirmacao.innerHTML = 'As senhas não conferem.';
         }
     }
-</script>

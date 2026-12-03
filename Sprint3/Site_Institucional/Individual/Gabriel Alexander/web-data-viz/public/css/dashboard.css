@@ -1,0 +1,390 @@
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f7fb;
+}
+
+.main {
+    width: min(1320px, 96%);
+    margin: 20px auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.topo-dashboard {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.topo-dashboard h1 {
+    margin: 0;
+    color: #e52427;
+    font-size: 48px;
+    font-weight: 800;
+}
+
+.topo-dashboard p {
+    margin: 4px 0 0;
+    color: #707b93;
+    font-size: 30px;
+}
+
+.selects {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.selects label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 1px solid #e3e7ef;
+    border-radius: 12px;
+    padding: 0 12px;
+    height: 44px;
+    color: #707b93;
+    font-weight: 700;
+}
+
+.selects select {
+    border: 0;
+    outline: 0;
+    color: #09102a;
+    font-weight: 700;
+    background: transparent;
+}
+
+.bolinha {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #9aa4b2;
+    margin-left: 8px;
+}
+
+.alerta-faixa {
+    border: 2px solid #ff4b4f;
+    border-radius: 12px;
+    background: #fff5f5;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.alerta-tag {
+    color: #e52427;
+    font-weight: 800;
+    letter-spacing: 1px;
+    font-size: 18px;
+}
+
+.alerta-faixa h2 {
+    margin: 4px 0 0;
+    color: #09102a;
+    font-size: 38px;
+}
+
+.alerta-pills {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.alerta-pill {
+    border: 0;
+    border-radius: 999px;
+    background: #e52427;
+    color: #fff;
+    padding: 10px 20px;
+    font-weight: 700;
+}
+
+.kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.kpi {
+    background: #ffeaea;
+    border: 1px solid #f8d4d5;
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-align: left;
+}
+
+.kpi-tag {
+    margin: 0 0 8px;
+    color: #e52427;
+    font-weight: 800;
+    letter-spacing: 2px;
+    font-size: 13px;
+}
+
+.kpi h3 {
+    margin: 0;
+    font-size: 26px;
+    color: #09102a;
+}
+
+.kpi small {
+    display: block;
+    margin-top: 4px;
+    color: #707b93;
+    font-weight: 700;
+}
+
+.kpi-impacto h3 {
+    font-size: 56px;
+}
+
+.kpi-botao {
+    cursor: pointer;
+}
+
+.grid-dashboard {
+    display: grid;
+    grid-template-columns: 290px 1fr 380px;
+    gap: 14px;
+    align-items: stretch;
+}
+
+.painel-esquerdo {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.card {
+    background: #fff;
+    border: 1px solid #e6ebf2;
+    border-radius: 12px;
+    padding: 14px;
+}
+
+.card-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.card-topo h3 {
+    margin: 0;
+    color: #09102a;
+    font-size: 34px;
+}
+
+.card-topo span {
+    color: #707b93;
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.card-fazendas table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+}
+
+.card-fazendas td {
+    padding: 8px 0;
+    border-bottom: 1px solid #eef2f7;
+    vertical-align: middle;
+}
+
+.card-fazendas td:last-child {
+    text-align: right;
+}
+
+.botao-fazenda {
+    border: 0;
+    background: none;
+    cursor: pointer;
+    font: inherit;
+    color: #09102a;
+    font-weight: 700;
+    text-align: left;
+}
+
+.status-pill {
+    border-radius: 999px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 11px;
+    letter-spacing: 0.4px;
+}
+
+.status-perigo {
+    background: #e52427;
+}
+
+.status-atencao {
+    background: #f59e0b;
+}
+
+.status-ideal {
+    background: #16a34a;
+}
+
+.status-sem_dados,
+.status-inativo {
+    background: #9aa4b2;
+}
+
+.card-legenda h3 {
+    margin: 0 0 10px;
+    color: #09102a;
+    font-size: 19px;
+}
+
+.card-legenda ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.card-legenda li {
+    display: grid;
+    grid-template-columns: 14px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    font-size: 17px;
+}
+
+.ponto {
+    width: 13px;
+    height: 13px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.ideal {
+    background: #16a34a;
+    color: #16a34a;
+}
+
+.atencao {
+    background: #f59e0b;
+    color: #f59e0b;
+}
+
+.perigo {
+    background: #e52427;
+    color: #e52427;
+}
+
+.sem-dados {
+    background: #9aa4b2;
+    color: #9aa4b2;
+}
+
+.card-grafico {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.area-grafico {
+    position: relative;
+    height: 360px;
+}
+
+.card-status .area-grafico {
+    height: 250px;
+}
+
+.legenda-lux {
+    margin-top: 8px;
+    border-top: 1px solid #eef2f7;
+    padding-top: 10px;
+}
+
+.legenda-lux p {
+    margin: 7px 0;
+    color: #09102a;
+}
+
+#resumo_distribuicao {
+    display: block;
+    margin-top: 10px;
+    color: #707b93;
+    font-weight: 700;
+}
+
+#sem_leituras,
+#erro_graficos {
+    display: block;
+    margin-top: 8px;
+    color: #707b93;
+}
+
+#erro_graficos {
+    color: #e52427;
+}
+
+#sensores_dialog {
+    width: min(1000px, 92vw);
+    max-height: 85vh;
+    border: 1px solid #d9dfe8;
+    border-radius: 12px;
+    padding: 16px;
+}
+
+#sensores_dialog::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+}
+
+#fechar_sensores {
+    float: right;
+    border: 0;
+    background: #eef2f7;
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+}
+
+.tabela-sensores {
+    margin-top: 12px;
+    max-height: 44vh;
+    overflow: auto;
+}
+
+.tabela-sensores table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+}
+
+.tabela-sensores th,
+.tabela-sensores td {
+    text-align: left;
+    padding: 8px;
+    border-bottom: 1px solid #eef2f7;
+}
+
+@media (max-width: 1200px) {
+    .grid-dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .topo-dashboard {
+        flex-direction: column;
+    }
+
+    .kpis {
+        grid-template-columns: 1fr;
+    }
+}
