@@ -7,6 +7,7 @@ let sensores = []
 
 let graficoSetores = null;
 let graficoSituacoes = null;
+let produtividadePorSetorPendente = null;
 
 if (!bloquearAcessoPagina("dashboard")) {
     // A navegação já foi redirecionada pelo helper de sessão.
@@ -141,6 +142,15 @@ function pegarDados_produtividadeSetor(idFazenda) {
                 valoresSetores[posicao] = sacas
                 coresProdutividade[posicao] = corProdutividade(sacas)
             }
+        }
+
+        produtividadePorSetorPendente = {
+            valores: valoresSetores,
+            cores: coresProdutividade
+        };
+
+        if (!graficoSetores) {
+            return;
         }
 
         graficoSetores.data.datasets[0].data = valoresSetores
@@ -344,6 +354,14 @@ fazendasBody.innerHTML = linhasTabela || '<tr><td colspan="2">Nenhuma fazenda en
         return;
     }
 
+    var canvasSetores = document.getElementById("myChart2");
+    var canvasSituacoes = document.getElementById("myChart3");
+
+    if (!canvasSetores || !canvasSituacoes) {
+        if (erroGraficos) erroGraficos.hidden = false;
+        return;
+    }
+
     if (graficoSetores) graficoSetores.destroy();
     if (graficoSituacoes) graficoSituacoes.destroy();
 
@@ -353,13 +371,19 @@ fazendasBody.innerHTML = linhasTabela || '<tr><td colspan="2">Nenhuma fazenda en
         coresSetores.push(corSituacao(contagens[i] > 0 ? situacaoLux(medias[i]) : "Sem dados"));
     }
 
-    graficoSetores = new Chart(myChart2, {
+    graficoSetores = new Chart(canvasSetores, {
         type: "bar",
         data: { labels: ["Norte", "Sul", "Leste", "Oeste"], datasets: [{ label: "Sacas por Hectare", data: [0, 0, 0, 0], backgroundColor: ["#7b8581", "#7b8581", "#7b8581", "#7b8581"] }] },
         options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true} } }
     });
 
-    graficoSituacoes = new Chart(myChart3, {
+    if (produtividadePorSetorPendente) {
+        graficoSetores.data.datasets[0].data = produtividadePorSetorPendente.valores;
+        graficoSetores.data.datasets[0].backgroundColor = produtividadePorSetorPendente.cores;
+        graficoSetores.update();
+    }
+
+    graficoSituacoes = new Chart(canvasSituacoes, {
         type: "doughnut",
         data: { labels: ["Ideal", "Atenção", "Perigo"], datasets: [{ data: [ideal, atencao, perigo], backgroundColor: ["#16A34A", "#FF9F0A", "#E52427"] }] },
         options: { responsive: true, maintainAspectRatio: false }
