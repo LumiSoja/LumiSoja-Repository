@@ -214,6 +214,20 @@ function corSituacao(situacao) {
     return '#7b8581';
 }
 
+function aplicarStatusKpi(elemento, situacao) {
+    if (!elemento) return;
+
+    var texto = textoSituacao(situacao);
+    var status = "sem_dados";
+
+    if (texto == "Perigo") status = "perigo";
+    else if (texto == "Atenção") status = "atencao";
+    else if (texto == "Ideal") status = "ideal";
+    else if (texto == "Desativado") status = "desativado";
+
+    elemento.setAttribute("data-status", status);
+}
+
 function normalizarDistribuicaoGrafico(dados) {
     var mapa = {
         ideal: 0,
@@ -250,6 +264,27 @@ function prioridadeSituacao(situacao) {
 
 function numero(valor) {
     return Math.round(valor).toLocaleString('pt-BR');
+}
+
+function formatarDataHoraLeitura(dataHora) {
+    if (!dataHora) return "";
+
+    var data = new Date(dataHora);
+
+    if (Number.isNaN(data.getTime()) && typeof dataHora === "string") {
+        data = new Date(dataHora.replace(" ", "T"));
+    }
+
+    if (Number.isNaN(data.getTime())) return "";
+
+    return data.toLocaleString("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+    });
 }
 
 async function iniciarFazendas() {
@@ -495,7 +530,7 @@ function pegarDados_sensoresInativos(idFazenda) {
 
         let total_inativos = Number(dados.setores_inativos) || 0
         
-        total_inativos == 0 ? abrir_sensores.style.backgroundColor = '#16A34A' : abrir_sensores.style.backgroundColor = '#E52427';
+        aplicarStatusKpi(abrir_sensores, total_inativos == 0 ? "Ideal" : "Perigo");
         
         sensores_desativados.innerHTML = total_inativos
     })
@@ -514,20 +549,22 @@ function pegarDados_piorLeitura(idFazenda) {
         if (!dados || dados.pior_leitura == null) {
             lux_descrepante.innerHTML = 'Sem dados'
             lux_descrepante2.innerHTML = ''
-            kpi_desc.style.backgroundColor = corSituacao('Sem dados')
+            aplicarStatusKpi(kpi_desc, 'Sem dados')
             return
         }
 
         let pior_leitura = dados.pior_leitura
         let setor = dados.setor
         let fazenda = dados.fazenda
-        let situacao = dados.sitacao
+        let situacao = dados.situacao
+        let dataHoraLeitura = formatarDataHoraLeitura(dados.data_hora)
 
         let corKpi = situacaoLux(pior_leitura)
-        kpi_desc.style.backgroundColor = corSituacao(corKpi)
+        aplicarStatusKpi(kpi_desc, corKpi)
 
         lux_descrepante.innerHTML = `${pior_leitura} lux`
-        idFazenda == 'todas' ? lux_descrepante2.innerHTML = `${setor.toUpperCase()} - ${fazenda}` : lux_descrepante2.innerHTML = `${setor.toUpperCase()}`
+        let escopoLeitura = idFazenda == 'todas' ? `${setor.toUpperCase()} - ${fazenda}` : `${setor.toUpperCase()}`
+        lux_descrepante2.innerHTML = dataHoraLeitura ? `${escopoLeitura} • ${dataHoraLeitura}` : escopoLeitura
     })
     .catch(function(erro) {
         console.error(erro)
@@ -545,7 +582,7 @@ function pegarDados_perdaLucro(idFazenda) {
         let perdaLucro = Number(dados.receita) || 0
 
         perda_lucro_estimada.innerHTML = `R$${numero(perdaLucro)},00`
-        perdaLucro > 0 ? perda_lucro.style.backgroundColor = '#E52427' : perda_lucro.style.backgroundColor = '#16A34A'  
+        aplicarStatusKpi(perda_lucro, perdaLucro > 0 ? "Perigo" : "Ideal")
     })
     .catch(function(erro) {
         console.error(erro)

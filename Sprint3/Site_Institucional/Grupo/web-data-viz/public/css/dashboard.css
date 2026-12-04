@@ -72,9 +72,11 @@ select {
     min-height: 145px;
     padding: 8px;
     box-sizing: border-box;
-    background-color: white;
+    background-color: #ffffff;
     border: 0;
+    border: 1px solid #dbe3ea;
     border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
     text-align: center;
     font-family: Arial, Helvetica, sans-serif;
 }
@@ -82,9 +84,30 @@ select {
 .box p, .box .rotulo { margin: 5px; font-size: 12px; font-weight: bold; }
 .box h2, .box .valor { margin: 5px; font-size: 26px; font-weight: bold; }
 .box h5, .box .detalhe { margin: 5px; font-size: 11px; font-weight: bold; }
-.box1 { background-color: #E0BC42; }
+.box1 { background-color: #ffffff; }
 .box3 { cursor: pointer; }
-.box3:hover { background-color: #f0f0f0; }
+.box3:hover { filter: brightness(0.98); }
+
+.box[data-status="ideal"] {
+    border-left: 6px solid #16A34A;
+    background: linear-gradient(90deg, rgba(22, 163, 74, 0.12) 0%, #ffffff 32%);
+}
+
+.box[data-status="atencao"] {
+    border-left: 6px solid #FF9F0A;
+    background: linear-gradient(90deg, rgba(255, 159, 10, 0.14) 0%, #ffffff 32%);
+}
+
+.box[data-status="perigo"] {
+    border-left: 6px solid #E52427;
+    background: linear-gradient(90deg, rgba(229, 36, 39, 0.14) 0%, #ffffff 32%);
+}
+
+.box[data-status="desativado"],
+.box[data-status="sem_dados"] {
+    border-left: 6px solid #7b8581;
+    background: linear-gradient(90deg, rgba(123, 133, 129, 0.12) 0%, #ffffff 32%);
+}
 
 .grafico {
     display: flex;

@@ -79,25 +79,37 @@ function pegarDados_perdaLucro(idFazenda, fkEmpresa) {
 }
 
 function pegarDados_piorLeitura(idFazenda, fkEmpresa) {
-    var filtroFazenda = idFazenda == "todas" ? "" : ` AND fazenda_id = ${Number(idFazenda)}`
+    var filtroFazenda = idFazenda == "todas" ? "" : ` AND f.id = ${Number(idFazenda)}`
 
     var instrucaoSql = `
         SELECT
-            lux AS pior_leitura,
-            setor,
-            nome_fazenda AS fazenda,
-            situacao
-        FROM vw_dashboard_sensores
-        WHERE empresa_id = ${Number(fkEmpresa)}
+            ls.lux AS pior_leitura,
+            s.setor,
+            f.nome_fazenda AS fazenda,
+            CASE
+                WHEN ls.lux < 15000 OR ls.lux > 80000 THEN 'perigo'
+                WHEN ls.lux <= 21500 OR ls.lux >= 73500 THEN 'atencao'
+                ELSE 'ideal'
+            END AS situacao,
+            ls.data_hora
+        FROM leitura_sensor AS ls
+        JOIN sensor AS s
+            ON s.id = ls.fk_sensor
+        JOIN fazenda AS f
+            ON f.id = s.fk_fazenda
+        WHERE f.fk_empresa = ${Number(fkEmpresa)}
           ${filtroFazenda}
-          AND ativo = 1
-          AND lux IS NOT NULL
-          AND (lux < 15000 OR lux > 80000)
+          AND ls.lux IS NOT NULL
         ORDER BY
           CASE
-            WHEN lux < 15000 THEN 15000 - lux
-            WHEN lux > 80000 THEN lux - 80000
+            WHEN ls.lux < 15000 THEN 15000 - ls.lux
+            WHEN ls.lux > 80000 THEN ls.lux - 80000
+            WHEN ls.lux <= 21500 THEN 21500 - ls.lux
+            WHEN ls.lux >= 73500 THEN ls.lux - 73500
+            ELSE 0
           END DESC
+          , ls.data_hora ASC
+          , ls.id ASC
         LIMIT 1;
     `
 

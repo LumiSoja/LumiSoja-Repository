@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard — LumiSoja</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/comum.css">
+    <script src="js/bibliotecas/chart.umd.js"></script>
+    <script src="js/layout.js" defer></script>
+    <script src="js/dashboard.js" defer></script>
+</head>
+<body>
+    <header class="cabecalho" id="cabecalho"></header>
+        <main class="main conteudo-pagina" id="conteudo_dashboard">
+        <div class="selects">
+            <label for="fazenda_select">Fazenda:
+                <span id="bolinha_selecao" class="bolinha" aria-hidden="true"></span>
+                <select id="fazenda_select" onchange="atualizarDashboard()">
+                    <option value="todas">Todas as fazendas</option>
+                </select>
+            </label>
+            <label for="setor_select">Setor:
+                <select id="setor_select" onchange="atualizarDashboard()">
+                    <option value="todos">Todos os setores</option>
+                    <option value="norte">Norte</option>
+                    <option value="sul">Sul</option>
+                    <option value="leste">Leste</option>
+                    <option value="oeste">Oeste</option>
+                </select>
+            </label>
+        </div>
+    
+        <div class="conteudo">
+            <!-- A tabela fica à esquerda, e os cards e gráficos ficam à direita. -->
+            <aside class="fazendas">
+                <h3>Fazendas disponíveis</h3>
+                <table>
+                    <thead><tr><th scope="col">Fazenda</th><th scope="col">Situação</th></tr></thead>
+                    <tbody id="fazendas_body"></tbody>
+                </table>
+                <p class="aviso">Clique em uma fazenda para atualizar os dados. A situação considera a pior leitura atual na fazenda selecionada.</p>
+
+                <div class="box">
+                    <h3>Explicação das Cores </h3>
+                <p class="explicacao">
+                    Luminosidade: <br><br>
+                    <span class="bolinha ideal" aria-hidden="true"></span> Verde: dentro da faixa ideal. <br>
+                    <span class="bolinha atencao" aria-hidden="true"></span> Laranja: até 6.500 lux de distância de um limite, dentro da faixa.<br>
+                    <span class="bolinha perigo" aria-hidden="true"></span> Vermelho: abaixo de 15.000 lux; acima de 80.000 lux. <br>
+                    <span class="bolinha sem-dados" aria-hidden="true"></span> Cinza: sem leitura.
+                </p>
+                <p class="explicacao">
+                    Produtividade:<br><br>
+                    <span class="bolinha ideal" aria-hidden="true"></span> Verde: acima de 50 sacas/ha (Ideal) <br>
+                    <span class="bolinha atencao" aria-hidden="true"></span> Laranja: de 40 até 50 sacas/ha (Atenção)<br>
+                    <span class="bolinha perigo" aria-hidden="true"></span> Vermelho: abaixo de 40 sacas/ha (Perigo)<br>
+                    <span class="bolinha sem-dados" aria-hidden="true"></span> Cinza: sem leitura.
+                </p>
+            </div>
+
+            </aside>
+
+            <section class="area-dashboard" aria-labelledby="titulo_selecao">
+                <h1 id="titulo_selecao">Todas as fazendas</h1>
+                <p id="situacao_selecao" role="status" aria-live="polite"></p>
+                <div class="cards">
+                    <div class="box box2" id="perda_lucro">
+                        <p> PERDA DE LUCRO ESTIMADA </p>
+                        <h2 id="perda_lucro_estimada">—</h2>
+                    </div>
+                    <button class="box box3" id="abrir_sensores" type="button" onclick="abrirSensores()" aria-haspopup="dialog" aria-controls="sensores_dialog">
+                        <span class="rotulo">ÁREAS INATIVAS</span>
+                        <span class="valor" id="sensores_desativados">—</span>
+                        <span class="detalhe" id="sensores_contagem">— áreas monitoradas</span>
+                        <span class="detalhe">Clique para ver áreas e localizações</span>
+                    </button>
+                    <div id="kpi_desc" class="box box1">
+                        <p> PIOR LEITURA DE LUMINOSIDADE </p>
+                        <h2 id="lux_descrepante">—</h2>
+                        <h5 id="lux_descrepante2"> (Setor) - (Fazenda) </h5>
+                    </div>
+                </div>
+
+                <p class="aviso" id="sem_leituras" hidden>Sem sensores ativos com leitura neste recorte. Sensores desativados não entram nas médias.</p>
+                <p class="aviso perigo" id="erro_graficos" hidden>Não foi possível carregar o Chart.js local. Confira o arquivo js/vendor/chart.umd.js.</p>
+                <div class="graficos">
+                    <div class="grafico grafico2">
+                        <p> Produtividade por Setor </p>
+                        <div class="area-grafico"><canvas id="myChart2" role="img" aria-label="Média de luminosidade por setor"></canvas></div>
+                    </div>
+                    <div class="grafico grafico3">
+                        <p>Análise de Exposição Geral da Safra</p>
+                        <div class="area-grafico"><canvas id="myChart3" role="img" aria-label="Distribuição das leituras atuais por situação"></canvas></div>
+                        <small id="resumo_distribuicao"></small>
+                        <small>Áreas sem leitura ficam fora dos cálculos.</small>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <dialog id="sensores_dialog" aria-labelledby="titulo_sensores">
+        <button id="fechar_sensores" type="button" onclick="sensores_dialog.close()">Fechar</button>
+        <h3 id="titulo_sensores">Áreas Monitoradas e localizações</h3>
+        <p id="escopo_sensores"></p>
+        <p id="contagem_sensores"></p>
+        <label for="sensor_status_filter">Exibir:
+            <select id="sensor_status_filter" onchange="atualizarSensores()">
+                <option value="todos">Todas as Áreas</option>
+                <option value="ativo">Apenas Monitoradas</option>
+                <option value="desativado">Apenas Desativadas</option>
+            </select>
+        </label>
+        <div class="tabela-sensores" tabindex="0" role="region" aria-label="Detalhes dos sensores; role para ver todas as colunas">
+            <table>
+                <thead><tr><th scope="col">Área</th><th scope="col">Fazenda</th><th scope="col">Setor</th><th scope="col">Estado</th><th scope="col">Leitura</th><th scope="col">Coordenadas</th></tr></thead>
+                <tbody id="sensores_body"></tbody>
+            </table>
+        </div>
+        <p class="aviso" id="resultado_sensores" role="status"></p>
+    </dialog>
+
+
+    <footer class="rodape" id="rodape"></footer>
+    <noscript><p>Ative o JavaScript para usar o site.</p></noscript>
+</body>
+</html>
