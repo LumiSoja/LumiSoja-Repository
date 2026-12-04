@@ -22,17 +22,13 @@ function textoSituacao(situacao) {
 
 async function carregarFazendasDoBanco() {
 
-    var resposta = await fetchComSessao("dashboard/fazendas", { method: "GET" })
-    if (!resposta.ok) throw new Error("Não foi possível carregar as fazendas.")
-    var dados = await resposta.json()
+    var dados = await fetchJsonComSessao("dashboard/fazendas", { method: "GET" })
     fazendas = Array.isArray(dados) ? dados : []
 }
 
 async function carregarSensoresDoBanco(idFazenda) {
 
-    var resposta = await fetchComSessao(`dashboard/sensores/${idFazenda || "todas"}`, { method: "GET" })
-    if (!resposta.ok) throw new Error("Não foi possível carregar os sensores.")
-    var dados = await resposta.json();
+    var dados = await fetchJsonComSessao(`dashboard/sensores/${idFazenda || "todas"}`, { method: "GET" });
     sensores = (Array.isArray(dados) ? dados : []).map(function (sensor) {
         return {
             identificacao: sensor.identificacao,
@@ -47,21 +43,54 @@ async function carregarSensoresDoBanco(idFazenda) {
 }
 
 function fetchComSessao(url, options) {
+    var perfil = Number(sessionStorage.FK_PERFIL_ACESSO);
+    var empresa = Number(sessionStorage.FK_EMPRESA);
+
+    if (Number.isNaN(perfil) || Number.isNaN(empresa) || empresa <= 0) {
+        return Promise.reject(new Error("Sessão inválida para a dashboard. Faça login novamente."));
+    }
+
     var configuracao = Object.assign({
         headers: {
             "Content-Type": "application/json",
-            "X-PERFIL-ACESSO": sessionStorage.FK_PERFIL_ACESSO || "",
-            "X-FK-EMPRESA": sessionStorage.FK_EMPRESA || ""
+            "X-PERFIL-ACESSO": String(perfil),
+            "X-FK-EMPRESA": String(empresa)
         }
     }, options || {});
 
     configuracao.headers = Object.assign({
         "Content-Type": "application/json",
-        "X-PERFIL-ACESSO": sessionStorage.FK_PERFIL_ACESSO || "",
-        "X-FK-EMPRESA": sessionStorage.FK_EMPRESA || ""
+        "X-PERFIL-ACESSO": String(perfil),
+        "X-FK-EMPRESA": String(empresa)
     }, configuracao.headers || {});
 
     return fetch(url, configuracao);
+}
+
+async function fetchJsonComSessao(url, options) {
+    var resposta = await fetchComSessao(url, options);
+
+    if (resposta.status == 204) {
+        return null;
+    }
+
+    var texto = await resposta.text();
+    var dados = null;
+
+    if (texto) {
+        try {
+            dados = JSON.parse(texto);
+        } catch (erro) {
+            dados = { mensagem: texto };
+        }
+    }
+
+    if (!resposta.ok) {
+        var mensagemErro = (dados && dados.mensagem) ? dados.mensagem : "Falha ao consultar a dashboard.";
+        throw new Error(mensagemErro);
+    }
+
+    return dados;
 }
 
 function obterSetoresMonitorados(idFazenda) {
@@ -87,17 +116,11 @@ function obterSetoresMonitorados(idFazenda) {
 
 function pegarDados_produtividadeSetor(idFazenda) {
     
-    fetchComSessao(`dashboard/produtividadeSetor/${idFazenda}`, {
+    fetchJsonComSessao(`dashboard/produtividadeSetor/${idFazenda}`, {
         method: "GET",
     })
-    .then(function (resposta) {
-        
-        if(resposta.ok) {
-
-            return resposta.json()
-        }
-    })
     .then(function (dados){
+        dados = Array.isArray(dados) ? dados : []
 
         let valoresSetores = [0,0,0,0]
         let coresProdutividade = [
@@ -183,6 +206,11 @@ async function iniciarFazendas() {
         atualizarDashboard()
     } catch (erro) {
         console.error(erro)
+        if (String(erro && erro.message || "").includes("Sessão inválida")) {
+            sessionStorage.clear();
+            window.location = "login.html";
+            return;
+        }
         if (tituloSelecao) tituloSelecao.innerHTML = "Dashboard"
         if (situacaoSelecao) situacaoSelecao.innerHTML = "Não foi possível carregar as fazendas da empresa."
         if (fazendasBody) fazendasBody.innerHTML = '<tr><td colspan="2">Erro ao carregar fazendas.</td></tr>'
@@ -348,19 +376,13 @@ function selecionarFazenda(id) {
 
 function pegarDados_sensoresInativos(idFazenda) {
     
-    fetchComSessao(`dashboard/sensoresInativos/${idFazenda}`, {
+    fetchJsonComSessao(`dashboard/sensoresInativos/${idFazenda}`, {
         method: "GET",
     })
-    .then(function (resposta) {
-        
-        if(resposta.ok) {
-
-            return resposta.json()
-        }
-    })
     .then(function (dados){
+        dados = dados || {}
 
-        let total_inativos = dados.setores_inativos
+        let total_inativos = Number(dados.setores_inativos) || 0
         
         total_inativos == 0 ? abrir_sensores.style.backgroundColor = '#16A34A' : abrir_sensores.style.backgroundColor = '#E52427';
         
@@ -373,19 +395,8 @@ function pegarDados_sensoresInativos(idFazenda) {
 
 function pegarDados_piorLeitura(idFazenda) {
     
-    fetchComSessao(`dashboard/piorLeitura/${idFazenda}`, {
+    fetchJsonComSessao(`dashboard/piorLeitura/${idFazenda}`, {
         method: "GET",
-    })
-    .then(function (resposta) {
-        
-        if (resposta.status == 204) {
-            return null
-        }
-
-        if(resposta.ok) {
-
-            return resposta.json()
-        }
     })
     .then(function (dados){
 
@@ -414,19 +425,13 @@ function pegarDados_piorLeitura(idFazenda) {
 
 function pegarDados_perdaLucro(idFazenda) {
     
-    fetchComSessao(`dashboard/perdaLucro/${idFazenda}`, {
+    fetchJsonComSessao(`dashboard/perdaLucro/${idFazenda}`, {
         method: "GET",
     })
-    .then(function (resposta) {
-        
-        if(resposta.ok) {
-
-            return resposta.json()
-        }
-    })
     .then(function (dados){
+        dados = dados || {}
         
-        let perdaLucro = dados.receita
+        let perdaLucro = Number(dados.receita) || 0
 
         perda_lucro_estimada.innerHTML = `R$${numero(perdaLucro)},00`
         perdaLucro > 0 ? perda_lucro.style.backgroundColor = '#E52427' : perda_lucro.style.backgroundColor = '#16A34A'  

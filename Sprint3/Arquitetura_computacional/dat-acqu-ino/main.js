@@ -6,6 +6,7 @@ const mysql = require('mysql2'); // Biblioteca que faz ligação com o banco de 
 // constantes para configurações
 const SERIAL_BAUD_RATE = 9600; // Velocidade da captura de dados pela porta USB(Mesma do código em nodeJs)
 const SERVIDOR_PORTA = 3300; // porta Utilizada para que o Servidor seja aberto
+const SENSOR_ID_PADRAO = Number(process.env.SENSOR_ID_PADRAO || 1); // sensor vinculado na tabela leitura_sensor
 
 // habilita ou desabilita a inserção de dados no banco de dados
 const HABILITAR_OPERACAO_INSERIR = true; //utilizado para decidir se serão enviados dados ao banco ou não
@@ -19,11 +20,11 @@ const serial = async (
     // conexão com o banco de dados MySQL
     let poolBancoDados = mysql.createPool(
         {
-            host: 'localhost',
-            user: 'gabriel_alexander',
-            password: 'G@los1299',
+            host: '10.18.32.36',
+            user: 'aluno',
+            password: 'Sptech#2024',
             database: 'LumiSoja',
-            port: 3306
+            port: 3307
         }
     ).promise(); // Cria uma variavel que funciona como uma piscina para registrar credenciais do banco de dados, ele funciona como um gerenciador inteligente para conexões, o pool serve para ser utilizado como uma forma de entrada mais fácil e otimizada do código conseguir enviar dados para o banco, tornando o envio continuo sem a necessidade do mysql se fechar e abrir novamente quando detectar que um dado novo esta chegando.
 
@@ -63,10 +64,10 @@ const serial = async (
 
             // este insert irá inserir os dados na tabela "medida"
             await poolBancoDados.execute(
-                'INSERT INTO leitura_sensor (lux) VALUES (?)',
-                [lux] // Da um insert no banco de dados na tabela leitura_sensor no campo lux, acessando o dado lux.
+                'INSERT INTO leitura_sensor (lux, fk_sensor) VALUES (?, ?)',
+                [lux, SENSOR_ID_PADRAO] // Vincula a leitura a um sensor para aparecer na dashboard.
             );
-            console.log("valores inseridos no banco: ", lux + "." /*", 2" + sensorDigital*/);
+            console.log("valores inseridos no banco: ", `lux=${lux}; fk_sensor=${SENSOR_ID_PADRAO}.` /*", 2" + sensorDigital*/);
 
         } // Caso a Função de inserir dados esteja ligada ele insere os valores no banco de dados
 
