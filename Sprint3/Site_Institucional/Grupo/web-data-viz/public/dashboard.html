@@ -38,13 +38,22 @@
                     <thead><tr><th scope="col">Fazenda</th><th scope="col">Situação</th></tr></thead>
                     <tbody id="fazendas_body"></tbody>
                 </table>
-                <p class="aviso">Clique em uma fazenda para atualizar os dados. A situação considera a pior leitura atual no setor selecionado.</p>
+                <p class="aviso">Clique em uma fazenda para atualizar os dados. A situação considera a pior leitura atual na fazenda selecionada.</p>
 
                 <div class="box">
                     <h3>Explicação das Cores </h3>
-                <p class="explicacao"> <span class="bolinha ideal" aria-hidden="true"></span> Verde: dentro da faixa ideal. <br>
+                <p class="explicacao">
+                    Luminosidade: <br><br>
+                    <span class="bolinha ideal" aria-hidden="true"></span> Verde: dentro da faixa ideal. <br>
                     <span class="bolinha atencao" aria-hidden="true"></span> Laranja: até 6.500 lux de distância de um limite, dentro da faixa.<br>
                     <span class="bolinha perigo" aria-hidden="true"></span> Vermelho: abaixo de 15.000 lux; acima de 80.000 lux. <br>
+                    <span class="bolinha sem-dados" aria-hidden="true"></span> Cinza: sem leitura.
+                </p>
+                <p class="explicacao">
+                    Produtividade:<br><br>
+                    <span class="bolinha ideal" aria-hidden="true"></span> Verde: acima de 50 sacas/ha (Ideal) <br>
+                    <span class="bolinha atencao" aria-hidden="true"></span> Laranja: de 40 até 50 sacas/ha (Atenção)<br>
+                    <span class="bolinha perigo" aria-hidden="true"></span> Vermelho: abaixo de 40 sacas/ha (Perigo)<br>
                     <span class="bolinha sem-dados" aria-hidden="true"></span> Cinza: sem leitura.
                 </p>
             </div>
@@ -60,10 +69,10 @@
                         <h2 id="perda_lucro_estimada">—</h2>
                     </div>
                     <button class="box box3" id="abrir_sensores" type="button" onclick="abrirSensores()" aria-haspopup="dialog" aria-controls="sensores_dialog">
-                        <span class="rotulo">SETORES INATIVOS</span>
+                        <span class="rotulo">ÁREAS INATIVAS</span>
                         <span class="valor" id="sensores_desativados">—</span>
-                        <span class="detalhe" id="sensores_contagem">— sensores ativos</span>
-                        <span class="detalhe">Clique para ver setores e localizações</span>
+                        <span class="detalhe" id="sensores_contagem">— áreas monitoradas</span>
+                        <span class="detalhe">Clique para ver áreas e localizações</span>
                     </button>
                     <div id="kpi_desc" class="box box1">
                         <p> PIOR LEITURA DE LUMINOSIDADE </p>
@@ -83,7 +92,7 @@
                         <p>Análise de Exposição Geral da Safra</p>
                         <div class="area-grafico"><canvas id="myChart3" role="img" aria-label="Distribuição das leituras atuais por situação"></canvas></div>
                         <small id="resumo_distribuicao"></small>
-                        <small>Setores sem leitura ficam fora dos cálculos.</small>
+                        <small>Áreas sem leitura ficam fora dos cálculos.</small>
                     </div>
                 </div>
             </section>
@@ -92,24 +101,23 @@
 
     <dialog id="sensores_dialog" aria-labelledby="titulo_sensores">
         <button id="fechar_sensores" type="button" onclick="sensores_dialog.close()">Fechar</button>
-        <h3 id="titulo_sensores">Sensores e localizações</h3>
+        <h3 id="titulo_sensores">Áreas Monitoradas e localizações</h3>
         <p id="escopo_sensores"></p>
         <p id="contagem_sensores"></p>
         <label for="sensor_status_filter">Exibir:
             <select id="sensor_status_filter" onchange="atualizarSensores()">
-                <option value="todos">Todos os sensores</option>
-                <option value="ativo">Apenas ativos</option>
-                <option value="desativado">Apenas desativados</option>
+                <option value="todos">Todas as Áreas</option>
+                <option value="ativo">Apenas Monitoradas</option>
+                <option value="desativado">Apenas Desativadas</option>
             </select>
         </label>
         <div class="tabela-sensores" tabindex="0" role="region" aria-label="Detalhes dos sensores; role para ver todas as colunas">
             <table>
-                <thead><tr><th scope="col">Lote</th><th scope="col">Fazenda</th><th scope="col">Setor</th><th scope="col">Estado</th><th scope="col">Leitura</th><th scope="col">Coordenadas</th></tr></thead>
+                <thead><tr><th scope="col">Área</th><th scope="col">Fazenda</th><th scope="col">Setor</th><th scope="col">Estado</th><th scope="col">Leitura</th><th scope="col">Coordenadas</th></tr></thead>
                 <tbody id="sensores_body"></tbody>
             </table>
         </div>
         <p class="aviso" id="resultado_sensores" role="status"></p>
-        <p class="aviso">Coordenadas demonstrativas (latitude, longitude). Sensores desativados aparecem sem leitura.</p>
     </dialog>
 
 

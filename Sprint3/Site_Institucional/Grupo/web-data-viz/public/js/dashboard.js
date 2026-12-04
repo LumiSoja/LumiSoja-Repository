@@ -70,16 +70,16 @@ function obterSetoresMonitorados(idFazenda) {
         return Number.isFinite(n) ? n : 0;
     }
 
-    if (!Array.isArray(fazendas) || fazendas.length === 0) return 0;
+    if (!Array.isArray(fazendas) || fazendas.length == 0) return 0;
 
-    if (idFazenda === "todas") {
+    if (idFazenda == "todas") {
         return fazendas.reduce(function (total, fazenda) {
             return total + numeroSeguro(fazenda.setoresMonitorados);
         }, 0)
     }
 
     var fazendaSelecionada = fazendas.find(function (fazenda) {
-        return String(fazenda.id) === String(idFazenda);
+        return String(fazenda.id) == String(idFazenda);
     })
 
     return fazendaSelecionada ? numeroSeguro(fazendaSelecionada.setoresMonitorados) : 0;
@@ -148,6 +148,13 @@ function corSituacao(situacao) {
     if (situacao == 'Atenção') return '#FF9F0A';
     if (situacao == 'Ideal') return '#16A34A';
     return '#7b8581';
+}
+
+function prioridadeSituacao(situacao) {
+    if (situacao == 'Perigo') return 1
+    if (situacao == 'Atenção') return 2
+    if (situacao == 'Ideal') return 3
+    return 4
 }
 
 function numero(valor) {
@@ -236,9 +243,9 @@ function atualizarDashboard() {
     }
 
     if (tituloSelecao) tituloSelecao.innerHTML = nome;
-    if (sensoresContagem) sensoresContagem.innerHTML = obterSetoresMonitorados(escolhaFazenda) + " setores monitorados";
+    if (sensoresContagem) sensoresContagem.innerHTML = obterSetoresMonitorados(escolhaFazenda) + " áreas monitoradas";
     if (situacaoSelecao) situacaoSelecao.innerHTML = "Dados carregados conforme as fazendas da sua empresa.";
-    if (resumoDistribuicao) resumoDistribuicao.innerHTML = "Sensores com leitura: " + ativos.length;
+    if (resumoDistribuicao) resumoDistribuicao.innerHTML = "Áreas com leitura: " + ativos.length;
     if (semLeituras) semLeituras.hidden = ativos.length > 0;
 
     let risco = "Sem dados";
@@ -249,32 +256,51 @@ function atualizarDashboard() {
     }
     if (bolinhaSelecao) bolinhaSelecao.style.backgroundColor = corSituacao(risco);
 
-    // tabela de fazendas
-    let linhasTabela = "";
+    let fazendasComSituacao = []
     for (let i = 0; i < listaFazendas.length; i++) {
         let situacaoFazenda = "Sem dados";
 
         for (let j = 0; j < listaSensores.length; j++) {
             let sensor = listaSensores[j];
-            let daFazenda = String(sensor.fazenda) === String(listaFazendas[i].id);
-            let noSetor = escolhaSetor === "todos" || sensor.setor === escolhaSetor;
+            let daFazenda = String(sensor.fazenda) == String(listaFazendas[i].id);
+            let noSetor = escolhaSetor == "todos" || sensor.setor == escolhaSetor;
 
             if (daFazenda && noSetor && sensor.ativo && sensor.lux != null) {
-                if (situacaoLux(sensor.lux) === "Perigo") situacaoFazenda = "Perigo";
-                else if (situacaoLux(sensor.lux) === "Atenção" && situacaoFazenda !== "Perigo") situacaoFazenda = "Atenção";
-                else if (situacaoFazenda === "Sem dados") situacaoFazenda = "Ideal";
+                if (situacaoLux(sensor.lux) == "Perigo") situacaoFazenda = "Perigo";
+                else if (situacaoLux(sensor.lux) == "Atenção" && situacaoFazenda != "Perigo") situacaoFazenda = "Atenção";
+                else if (situacaoFazenda == "Sem dados") situacaoFazenda = "Ideal";
             }
         }
 
-        if (escolhaSetor === "todos" && situacaoFazenda === "Sem dados") {
+        if (escolhaSetor == "todos" && situacaoFazenda == "Sem dados") {
             situacaoFazenda = textoSituacao(listaFazendas[i].situacao);
         }
 
-        linhasTabela += `<tr>
-            <td><button type="button" class="botao-fazenda" onclick="selecionarFazenda(${listaFazendas[i].id})">${listaFazendas[i].nome}</button></td>
-            <td><span class="bolinha" style="background-color:${corSituacao(situacaoFazenda)}"></span> ${situacaoFazenda}</td>
-        </tr>`;
+        fazendasComSituacao.push({
+            id: listaFazendas[i].id,
+            nome: listaFazendas[i].nome,
+            situacao: situacaoFazenda
+        });
     }
+
+    fazendasComSituacao.sort((a, b) => {
+        let diferenca = prioridadeSituacao(a.situacao) - prioridadeSituacao(b.situacao);
+        if (diferenca != 0) return diferenca;
+        return a.nome.localeCompare(b.nome, 'pt-BR');
+    });
+
+    let linhasTabela = "";
+    for (let i = 0; i < fazendasComSituacao.length; i++) {
+    let fazenda = fazendasComSituacao[i]
+    let classeLinha = fazenda.situacao == "Perigo" ? "linha-perigo" : "";
+
+    linhasTabela += `<tr class="${classeLinha}">
+    <td><button type="button" class="botao-fazenda" onclick="selecionarFazenda(${fazenda.id})">${fazenda.nome}</button></td>
+    <td><span class="bolinha" style="background-color:${corSituacao(fazenda.situacao)}"></span> ${fazenda.situacao}</td>
+    </tr>`
+}
+
+fazendasBody.innerHTML = linhasTabela || '<tr><td colspan="2">Nenhuma fazenda encontrada para esta empresa.</td></tr>';
 
     fazendasBody.innerHTML = linhasTabela || '<tr><td colspan="2">Nenhuma fazenda encontrada para esta empresa.</td></tr>';
 
@@ -285,7 +311,7 @@ function atualizarDashboard() {
     pegarDados_perdaLucro(escolhaFazenda);
 
     // gráficos
-    if (typeof Chart === "undefined") {
+    if (typeof Chart == "undefined") {
         if (erroGraficos) erroGraficos.hidden = false;
         return;
     }
@@ -302,7 +328,7 @@ function atualizarDashboard() {
     graficoSetores = new Chart(myChart2, {
         type: "bar",
         data: { labels: ["Norte", "Sul", "Leste", "Oeste"], datasets: [{ label: "Sacas por Hectare", data: [0, 0, 0, 0], backgroundColor: ["#7b8581", "#7b8581", "#7b8581", "#7b8581"] }] },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 70 } } }
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true} } }
     });
 
     graficoSituacoes = new Chart(myChart3, {
@@ -379,7 +405,7 @@ function pegarDados_piorLeitura(idFazenda) {
         kpi_desc.style.backgroundColor = corSituacao(corKpi)
 
         lux_descrepante.innerHTML = `${pior_leitura} lux`
-        idFazenda == 'todas' ? lux_descrepante2.innerHTML = `(${setor}) - (${fazenda})` : lux_descrepante2.innerHTML = ``
+        idFazenda == 'todas' ? lux_descrepante2.innerHTML = `${setor.toUpperCase()} - ${fazenda}` : lux_descrepante2.innerHTML = `${setor.toUpperCase()}`
     })
     .catch(function(erro) {
         console.error(erro)
@@ -434,9 +460,9 @@ function atualizarSensores() {
         }
     }
     sensores_body.innerHTML = texto;
-    escopo_sensores.innerHTML = 'Informações dos sensores conforme cadastro da sua empresa.'
-    contagem_sensores.innerHTML = quantidade + ' sensor(es) encontrado(s)';
-    resultado_sensores.innerHTML = quantidade == 0 ? 'Nenhum sensor neste filtro.' : '';
+    escopo_sensores.innerHTML = 'Informações das áreas monitoradas conforme cadastro da sua empresa.'
+    contagem_sensores.innerHTML = quantidade + ' áreas encontrada(s)';
+    resultado_sensores.innerHTML = quantidade == 0 ? 'Nenhuma área neste filtro.' : '';
 }
 
 if (bloquearAcessoPagina("dashboard")) {

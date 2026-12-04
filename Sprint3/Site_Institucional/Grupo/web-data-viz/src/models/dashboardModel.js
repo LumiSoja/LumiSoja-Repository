@@ -10,7 +10,7 @@ function montarFiltroEmpresaEFazenda(idFazenda, fkEmpresa) {
     var empresa = sqlNumero(fkEmpresa)
     var filtros = [`empresa_id = ${empresa}`]
 
-        if (idFazenda !== "todas") {
+        if (idFazenda != "todas") {
            filtros.push(`fazenda_id = ${sqlNumero(idFazenda)}`)
         }
 
@@ -60,17 +60,29 @@ function pegarDados_perdaLucro(idFazenda, fkEmpresa) {
 }
 
 function pegarDados_piorLeitura(idFazenda, fkEmpresa) {
-    var instrucaoSql = `SELECT
-                        lux AS pior_leitura,
-                        setor,
-                        nome_fazenda AS fazenda,
-                        situacao
-                        FROM vw_kpi_discrepancia
-                        ${montarFiltroEmpresaEFazenda(idFazenda, fkEmpresa)}
-                        ORDER BY lux ASC
-                        LIMIT 1`
- 
-     return database.executar(instrucaoSql);    
+    var filtroFazenda = idFazenda == "todas" ? "" : ` AND fazenda_id = ${Number(idFazenda)}`
+
+    var instrucaoSql = `
+        SELECT
+            lux AS pior_leitura,
+            setor,
+            nome_fazenda AS fazenda,
+            situacao
+        FROM vw_dashboard_sensores
+        WHERE empresa_id = ${Number(fkEmpresa)}
+          ${filtroFazenda}
+          AND ativo = 1
+          AND lux IS NOT NULL
+          AND (lux < 15000 OR lux > 80000)
+        ORDER BY
+          CASE
+            WHEN lux < 15000 THEN 15000 - lux
+            WHEN lux > 80000 THEN lux - 80000
+          END DESC
+        LIMIT 1;
+    `
+
+    return database.executar(instrucaoSql)
 }
 
 function listarFazendasPorEmpresa(fkEmpresa) {
