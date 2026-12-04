@@ -158,6 +158,7 @@ function pegarDados_produtividadeSetor(idFazenda) {
             return;
         }
 
+        graficoSetores.data.datasets[0].label = "Sacas por Hectare";
         graficoSetores.data.datasets[0].data = valoresSetores
         graficoSetores.data.datasets[0].backgroundColor = coresProdutividade
         graficoSetores.update()
@@ -304,7 +305,7 @@ function atualizarDashboard() {
     var listaSensores = Array.isArray(sensores) ? sensores : [];
 
     let ativos = [];
-    let total = 0, perigo = 0, atencao = 0, ideal = 0;
+    let total = 0, perigo = 0, atencao = 0, ideal = 0, semDados = 0, desativado = 0;
     let medias = [0, 0, 0, 0];
     let contagens = [0, 0, 0, 0];
 
@@ -327,6 +328,10 @@ function atualizarDashboard() {
                     medias[idx] += s.lux;
                     contagens[idx]++;
                 }
+            } else if (!s.ativo) {
+                desativado++;
+            } else {
+                semDados++;
             }
         }
     }
@@ -439,7 +444,7 @@ fazendasBody.innerHTML = linhasTabela || '<tr><td colspan="2">Nenhuma fazenda en
 
     graficoSetores = new Chart(canvasSetores, {
         type: "bar",
-        data: { labels: ["Norte", "Sul", "Leste", "Oeste"], datasets: [{ label: "Sacas por Hectare", data: [0, 0, 0, 0], backgroundColor: ["#7b8581", "#7b8581", "#7b8581", "#7b8581"] }] },
+        data: { labels: ["Norte", "Sul", "Leste", "Oeste"], datasets: [{ label: "Lux médio por setor", data: medias, backgroundColor: coresSetores }] },
         options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true} } }
     });
 
@@ -451,9 +456,14 @@ fazendasBody.innerHTML = linhasTabela || '<tr><td colspan="2">Nenhuma fazenda en
 
     graficoSituacoes = new Chart(canvasSituacoes, {
         type: "doughnut",
-        data: { labels: ["Ideal", "Atenção", "Perigo", "Sem dados", "Desativado"], datasets: [{ data: [ideal, atencao, perigo, 0, 0], backgroundColor: ["#16A34A", "#FF9F0A", "#E52427", "#7b8581", "#4b5563"] }] },
+        data: { labels: ["Ideal", "Atenção", "Perigo", "Sem dados", "Desativado"], datasets: [{ data: [ideal, atencao, perigo, semDados, desativado], backgroundColor: ["#16A34A", "#FF9F0A", "#E52427", "#7b8581", "#4b5563"] }] },
         options: { responsive: true, maintainAspectRatio: false }
     });
+
+    var totalFatias = ideal + atencao + perigo + semDados + desativado;
+    if (totalFatias == 0) {
+        graficoSituacoes.data.datasets[0].data = [0, 0, 0, 1, 0];
+    }
 
     if (distribuicaoGraficoPendente) {
         graficoSituacoes.data.datasets[0].data = [
