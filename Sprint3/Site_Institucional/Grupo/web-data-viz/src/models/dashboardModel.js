@@ -28,14 +28,33 @@ function pegarDados_sensoresInativos(idFazenda, fkEmpresa) {
 }
 
 function pegarDados_produtividadeSetor(idFazenda, fkEmpresa) {
-       
+    var filtros = [`p.empresa_id = ${sqlNumero(fkEmpresa)}`]
+
+    if (idFazenda != "todas") {
+        filtros.push(`p.fazenda_id = ${sqlNumero(idFazenda)}`)
+    }
+
     var instrucaoSql = `SELECT
-                        setor,
-                        SUM(sacas_por_hectare) AS sacas
-                        FROM vw_produtividade_fazenda_setor
-                        ${montarFiltroEmpresaEFazenda(idFazenda, fkEmpresa)}
-                        GROUP BY setor
-                        ORDER BY setor`
+                        base.setor,
+                        COALESCE(SUM(p.sacas_por_hectare), 0) AS sacas
+                        FROM (
+                            SELECT 'norte' AS setor
+                            UNION ALL SELECT 'sul'
+                            UNION ALL SELECT 'leste'
+                            UNION ALL SELECT 'oeste'
+                        ) AS base
+                        LEFT JOIN vw_produtividade_fazenda_setor p
+                            ON p.setor = base.setor
+                            AND ${filtros.join(" AND ")}
+                        GROUP BY base.setor
+                        ORDER BY
+                            CASE base.setor
+                                WHEN 'norte' THEN 1
+                                WHEN 'sul' THEN 2
+                                WHEN 'leste' THEN 3
+                                WHEN 'oeste' THEN 4
+                                ELSE 5
+                            END`
 
     return database.executar(instrucaoSql);     
 }
@@ -123,6 +142,42 @@ function listarSensoresPorEmpresaEFazenda(idFazenda, fkEmpresa) {
     return database.executar(instrucaoSql);
 }
 
+function pegarDados_distribuicaoGrafico(idFazenda, fkEmpresa) {
+    var filtros = [`s.empresa_id = ${sqlNumero(fkEmpresa)}`]
+
+    if (idFazenda != "todas") {
+        filtros.push(`s.fazenda_id = ${sqlNumero(idFazenda)}`)
+    }
+
+    var instrucaoSql = `SELECT
+                        base.situacao,
+                        COALESCE(SUM(CASE
+                            WHEN s.situacao = base.situacao THEN 1
+                            ELSE 0
+                        END), 0) AS total
+                        FROM (
+                            SELECT 'ideal' AS situacao
+                            UNION ALL SELECT 'atencao'
+                            UNION ALL SELECT 'perigo'
+                            UNION ALL SELECT 'sem_dados'
+                            UNION ALL SELECT 'desativado'
+                        ) AS base
+                        LEFT JOIN vw_dashboard_sensores s
+                            ON ${filtros.join(" AND ")}
+                        GROUP BY base.situacao
+                        ORDER BY
+                            CASE base.situacao
+                                WHEN 'ideal' THEN 1
+                                WHEN 'atencao' THEN 2
+                                WHEN 'perigo' THEN 3
+                                WHEN 'sem_dados' THEN 4
+                                WHEN 'desativado' THEN 5
+                                ELSE 6
+                            END`
+
+    return database.executar(instrucaoSql);
+}
+
 module.exports = {
 
     pegarDados_sensoresInativos,
@@ -130,5 +185,6 @@ module.exports = {
     pegarDados_produtividadeSetor,
     pegarDados_perdaLucro,
     listarFazendasPorEmpresa,
-    listarSensoresPorEmpresaEFazenda
+    listarSensoresPorEmpresaEFazenda,
+    pegarDados_distribuicaoGrafico
 }

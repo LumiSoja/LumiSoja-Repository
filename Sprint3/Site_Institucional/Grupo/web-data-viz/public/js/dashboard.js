@@ -8,6 +8,7 @@ let sensores = []
 let graficoSetores = null;
 let graficoSituacoes = null;
 let produtividadePorSetorPendente = null;
+let distribuicaoGraficoPendente = null;
 
 if (!bloquearAcessoPagina("dashboard")) {
     // A navegação já foi redirecionada pelo helper de sessão.
@@ -162,6 +163,30 @@ function pegarDados_produtividadeSetor(idFazenda) {
     })
 }
 
+function pegarDados_distribuicaoGrafico(idFazenda) {
+    
+    fetchJsonComSessao(`dashboard/distribuicao/${idFazenda}`, {
+        method: "GET",
+    })
+    .then(function (dados){
+        distribuicaoGraficoPendente = normalizarDistribuicaoGrafico(dados);
+
+        if (!graficoSituacoes) return;
+
+        graficoSituacoes.data.datasets[0].data = [
+            distribuicaoGraficoPendente.ideal,
+            distribuicaoGraficoPendente.atencao,
+            distribuicaoGraficoPendente.perigo,
+            distribuicaoGraficoPendente.sem_dados,
+            distribuicaoGraficoPendente.desativado
+        ]
+        graficoSituacoes.update()
+    })
+    .catch(function(erro) {
+        console.error(erro)
+    })
+}
+
 function situacaoLux(lux) {
     if (lux == null) return 'Sem dados';
     if (lux <= 15000 || lux >= 80000) return 'Perigo';
@@ -181,6 +206,32 @@ function corSituacao(situacao) {
     if (situacao == 'Atenção') return '#FF9F0A';
     if (situacao == 'Ideal') return '#16A34A';
     return '#7b8581';
+}
+
+function normalizarDistribuicaoGrafico(dados) {
+    var mapa = {
+        ideal: 0,
+        atencao: 0,
+        perigo: 0,
+        sem_dados: 0,
+        desativado: 0
+    };
+
+    if (Array.isArray(dados)) {
+        for (var i = 0; i < dados.length; i++) {
+            var situacao = String(dados[i].situacao || "").toLowerCase();
+            if (Object.prototype.hasOwnProperty.call(mapa, situacao)) {
+                mapa[situacao] = Number(dados[i].total) || 0;
+            }
+        }
+    }
+
+    var total = mapa.ideal + mapa.atencao + mapa.perigo + mapa.sem_dados + mapa.desativado;
+    if (total == 0) {
+        mapa.sem_dados = 1;
+    }
+
+    return mapa;
 }
 
 function prioridadeSituacao(situacao) {
@@ -347,6 +398,7 @@ fazendasBody.innerHTML = linhasTabela || '<tr><td colspan="2">Nenhuma fazenda en
     pegarDados_piorLeitura(escolhaFazenda);
     pegarDados_produtividadeSetor(escolhaFazenda);
     pegarDados_perdaLucro(escolhaFazenda);
+    pegarDados_distribuicaoGrafico(escolhaFazenda);
 
     // gráficos
     if (typeof Chart == "undefined") {
@@ -385,9 +437,20 @@ fazendasBody.innerHTML = linhasTabela || '<tr><td colspan="2">Nenhuma fazenda en
 
     graficoSituacoes = new Chart(canvasSituacoes, {
         type: "doughnut",
-        data: { labels: ["Ideal", "Atenção", "Perigo"], datasets: [{ data: [ideal, atencao, perigo], backgroundColor: ["#16A34A", "#FF9F0A", "#E52427"] }] },
+        data: { labels: ["Ideal", "Atenção", "Perigo", "Sem dados", "Desativado"], datasets: [{ data: [ideal, atencao, perigo, 0, 0], backgroundColor: ["#16A34A", "#FF9F0A", "#E52427", "#7b8581", "#4b5563"] }] },
         options: { responsive: true, maintainAspectRatio: false }
     });
+
+    if (distribuicaoGraficoPendente) {
+        graficoSituacoes.data.datasets[0].data = [
+            distribuicaoGraficoPendente.ideal,
+            distribuicaoGraficoPendente.atencao,
+            distribuicaoGraficoPendente.perigo,
+            distribuicaoGraficoPendente.sem_dados,
+            distribuicaoGraficoPendente.desativado
+        ];
+        graficoSituacoes.update();
+    }
 }
 
 function selecionarFazenda(id) {

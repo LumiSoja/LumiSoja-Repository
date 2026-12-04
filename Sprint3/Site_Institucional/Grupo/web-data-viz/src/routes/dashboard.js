@@ -55,4 +55,8 @@ router.get("/sensores/:idFazenda", function (req, res) {
     dashboardController.listarSensores(req, res)
 })
 
+router.get("/distribuicao/:idFazenda", function (req, res) {
+    dashboardController.pegarDados_distribuicaoGrafico(req, res)
+})
+
 module.exports = router;
