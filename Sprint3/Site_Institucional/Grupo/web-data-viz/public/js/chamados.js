@@ -1,5 +1,21 @@
 let formularioAberto = false;
 
+function verificarSessaoParaMostrarChamado() {
+    var email = sessionStorage.EMAIL_USUARIO;
+    var nome = sessionStorage.NOME_USUARIO;
+
+    var chamados = document.getElementById("chamados");
+
+    if (email && email.trim() !== '' && nome && nome.trim() !== '') {
+        chamados.style.display = 'block';
+
+    } else {
+        chamados.style.display = 'none';
+
+    }
+}
+
+
 function alternarFormulario() {
     if (formularioAberto == false) {
         form_chamado.style.display = 'flex';
