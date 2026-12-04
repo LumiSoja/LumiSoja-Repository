@@ -22,14 +22,14 @@ body {
 .topo-dashboard h1 {
     margin: 0;
     color: #e52427;
-    font-size: 48px;
+    font-size: 24px;
     font-weight: 800;
 }
 
 .topo-dashboard p {
     margin: 4px 0 0;
     color: #707b93;
-    font-size: 30px;
+    font-size: 16px;
 }
 
 .selects {
@@ -85,13 +85,13 @@ body {
     color: #e52427;
     font-weight: 800;
     letter-spacing: 1px;
-    font-size: 18px;
+    font-size: 13px;
 }
 
 .alerta-faixa h2 {
     margin: 4px 0 0;
     color: #09102a;
-    font-size: 38px;
+    font-size: 22px;
 }
 
 .alerta-pills {
@@ -145,7 +145,7 @@ body {
 }
 
 .kpi-impacto h3 {
-    font-size: 56px;
+    font-size: 36px;
 }
 
 .kpi-botao {
@@ -182,12 +182,12 @@ body {
 .card-topo h3 {
     margin: 0;
     color: #09102a;
-    font-size: 34px;
+    font-size: 18px;
 }
 
 .card-topo span {
     color: #707b93;
-    font-size: 32px;
+    font-size: 14px;
     font-weight: 700;
 }
 
@@ -261,7 +261,7 @@ body {
     align-items: center;
     gap: 10px;
     padding: 8px 0;
-    font-size: 17px;
+    font-size: 13px;
 }
 
 .ponto {
@@ -299,11 +299,11 @@ body {
 
 .area-grafico {
     position: relative;
-    height: 360px;
+    height: 300px;
 }
 
 .card-status .area-grafico {
-    height: 250px;
+    height: 210px;
 }
 
 .legenda-lux {

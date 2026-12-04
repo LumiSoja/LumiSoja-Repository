@@ -14,8 +14,8 @@
     <main class="main conteudo-pagina" id="conteudo_dashboard">
         <section class="topo-dashboard">
             <div>
-                <h1>Produtividade por Setor Gráfico</h1>
-                <p id="situacao_selecao" role="status" aria-live="polite">Monitoramento de luminosidade e produtividade</p>
+                <h1>Dashboard de Luminosidade por Setor</h1>
+                <p id="situacao_selecao" role="status" aria-live="polite">Monitoramento de luminosidade em tempo real</p>
                 <span id="bolinha_selecao" class="bolinha" aria-hidden="true"></span>
             </div>
 
@@ -61,8 +61,8 @@
 
             <button class="kpi kpi-botao" id="abrir_sensores" type="button" onclick="abrirSensores()" aria-haspopup="dialog" aria-controls="sensores_dialog">
                 <p class="kpi-tag">SENSORES POR STATUS</p>
-                <h3><span id="sensores_desativados">0</span> em perigo</h3>
-                <small id="sensores_contagem">— sensores ativos</small>
+                <h3><span id="sensores_perigo">0</span> em perigo</h3>
+                <small><span id="sensores_ativos">0</span> ativos • <span id="sensores_inativos">0</span> inativos</small>
             </button>
         </section>
 
@@ -79,19 +79,19 @@
                 </article>
 
                 <article class="card card-legenda">
-                    <h3>Legenda — sacas por hectare</h3>
+                    <h3>Legenda — medição de lux</h3>
                     <ul>
-                        <li><span class="ponto ideal"></span><strong>50+ sacas</strong><span>Ideal</span></li>
-                        <li><span class="ponto atencao"></span><strong>40 a 49 sacas</strong><span>Atenção</span></li>
-                        <li><span class="ponto perigo"></span><strong>&lt; 40 sacas</strong><span>Perigo</span></li>
+                        <li><span class="ponto ideal"></span><strong>21.501 a 73.499 lux</strong><span>Ideal</span></li>
+                        <li><span class="ponto atencao"></span><strong>15.000 a 21.500 / 73.500 a 80.000</strong><span>Atenção</span></li>
+                        <li><span class="ponto perigo"></span><strong>&lt; 15.000 / &gt; 80.000</strong><span>Perigo</span></li>
                     </ul>
                 </article>
             </aside>
 
             <article class="card card-grafico">
                 <div class="card-topo">
-                    <h3 id="titulo_selecao">Produtividade por Setor</h3>
-                    <span>Sacas por hectare</span>
+                    <h3 id="titulo_selecao">Luminosidade por Setor</h3>
+                    <span>Lux médio</span>
                 </div>
                 <div class="area-grafico">
                     <canvas id="myChart2" role="img" aria-label="Média de luminosidade por setor"></canvas>

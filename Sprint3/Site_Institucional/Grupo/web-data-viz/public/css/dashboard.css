@@ -11,6 +11,10 @@ body {
     background-size: cover;
 }
 
+#fazendas_body tr.linha-perigo {
+  background: linear-gradient(90deg, rgba(229,36,39,0.28) 0%, rgba(229,36,39,0.12) 60%, rgba(229,36,39,0.04) 100%);
+}
+
 .main {
     width: 90%;
     box-sizing: border-box;
@@ -35,8 +39,9 @@ select {
 
 .conteudo {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 15px;
+    margin-top: 16px;
 }
 
 .fazendas {
