@@ -15,10 +15,13 @@ if (!bloquearAcessoPagina("dashboard")) {
 }
 
 function textoSituacao(situacao) {
+    var s = String(situacao || '').toLowerCase()
 
-    if (situacao == 'perigo' || situacao == 'Perigo') return 'Perigo'
-    if (situacao == 'atencao' || situacao == 'Atenção') return 'Atenção'
-    if (situacao == 'ideal' || situacao == 'Ideal') return 'Ideal'
+    if (s == 'perigo') return 'Perigo'
+    if (s == 'atencao' || s == 'atenção') return 'Atenção'
+    if (s == 'ideal') return 'Ideal'
+    if (s == 'desativado') return 'Desativado'
+    if (s == 'sem_dados' || s == 'sem dados') return 'Sem dados'
     return 'Sem dados'
 }
 
@@ -38,6 +41,7 @@ async function carregarSensoresDoBanco(idFazenda) {
             nomeFazenda: sensor.nomeFazenda,
             setor: sensor.setor,
             lux: sensor.lux == null ? null : Number(sensor.lux),
+            situacao: sensor.situacao,
             coordenada: sensor.coordenada,
             ativo: Number(sensor.ativo) == 1
         };
@@ -205,6 +209,7 @@ function corSituacao(situacao) {
     if (situacao == 'Perigo') return '#E52427';
     if (situacao == 'Atenção') return '#FF9F0A';
     if (situacao == 'Ideal') return '#16A34A';
+    if (situacao == 'Desativado') return '#4b5563';
     return '#7b8581';
 }
 
@@ -238,7 +243,8 @@ function prioridadeSituacao(situacao) {
     if (situacao == 'Perigo') return 1
     if (situacao == 'Atenção') return 2
     if (situacao == 'Ideal') return 3
-    return 4
+    if (situacao == 'Desativado') return 4
+    return 5
 }
 
 function numero(valor) {
@@ -354,10 +360,18 @@ function atualizarDashboard() {
             let daFazenda = String(sensor.fazenda) == String(listaFazendas[i].id);
             let noSetor = escolhaSetor == "todos" || sensor.setor == escolhaSetor;
 
-            if (daFazenda && noSetor && sensor.ativo && sensor.lux != null) {
-                if (situacaoLux(sensor.lux) == "Perigo") situacaoFazenda = "Perigo";
-                else if (situacaoLux(sensor.lux) == "Atenção" && situacaoFazenda != "Perigo") situacaoFazenda = "Atenção";
-                else if (situacaoFazenda == "Sem dados") situacaoFazenda = "Ideal";
+            if (daFazenda && noSetor) {
+                let situacaoSensor = textoSituacao(sensor.situacao || situacaoLux(sensor.lux));
+
+                if (situacaoSensor == "Perigo") {
+                    situacaoFazenda = "Perigo";
+                } else if (situacaoSensor == "Atenção" && situacaoFazenda != "Perigo") {
+                    situacaoFazenda = "Atenção";
+                } else if (situacaoSensor == "Ideal" && (situacaoFazenda == "Sem dados" || situacaoFazenda == "Desativado")) {
+                    situacaoFazenda = "Ideal";
+                } else if (situacaoSensor == "Desativado" && situacaoFazenda == "Sem dados") {
+                    situacaoFazenda = "Desativado";
+                }
             }
         }
 
